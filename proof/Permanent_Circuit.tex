@@ -1,0 +1,244 @@
+% pdfLaTeX, two passes
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathpazo,charter}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.86in,bottom=.9in,footskip=.41in]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A two-table circuit for the permanent},pdfsubject={Computer-assisted proof draft for independent review}}
+\definecolor{ink}{HTML}{25231F}
+\definecolor{rust}{HTML}{98482D}
+\definecolor{quiet}{HTML}{655E55}
+\definecolor{hair}{HTML}{D6CCC2}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{quiet}\small Permanent circuits \enspace / \enspace Proof draft for review}
+\fancyfoot[R]{\color{quiet}\small December 14, 2026 \enspace / \enspace \thepage}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\cls}{\mathcal Z}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\lead}[1]{{\color{rust}\bfseries #1}}
+\newcommand{\topline}[2]{\noindent{\color{rust}\small\bfseries #1}\par\vspace{2pt}{\fontsize{20}{24}\selectfont #2\par}\vspace{2pt}{\color{hair}\hrule}\vspace{5pt}}
+\newcommand{\note}[1]{\par\vfill{\color{hair}\hrule}\vspace{5pt}{\color{quiet}\fontsize{9.5}{11.8}\selectfont\raggedright #1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\m}{\mathcal M}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.1}{14.1}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\topline{01 \quad STATEMENT AND MODEL}{A two-table circuit for the permanent}
+\lead{Theorem.} For every sufficiently large $n$, a division-free arithmetic circuit of size at most
+\[
+                 \left(\frac{1924555044}{10^9}\right)^n
+\]
+computes the permanent of an $n\times n$ matrix over every commutative ring with identity. One circuit works for all rings and inputs of that size. The circuit family uses $O(1.92456^n)$ ring operations.
+
+\lead{Model.} A gate takes two earlier wires and applies $+$, $-$ or $\times$. The only free inputs are $0$, $1$ and matrix entries. Wires can be reused. Size counts gates. The proof gives an eventual size bound and no practical crossover point. It makes no assumption on the cost of encoding ring elements.
+
+\lead{Proof structure.} Group the partition expansion below into classes and evaluate each class using two tables. Pages 2--3 prove that the resulting sum is the permanent. Page 4 bounds the total charge using a finite certificate. Pages 5--6 pay for the tables, joins and coefficient arithmetic. Page 7 converts this computation into one circuit independent of the input and ring, completing the Lean theorem. Page 8 gives a separate argument for generating the wiring.
+
+\lead{Starting identity.} For $d\ge1$ set $c_d=(-1)^{d-1}(d-1)!$ and let $[n]=\{1,\ldots,n\}$. For each nonempty row set $B$ define
+\[
+              w(B)=c_{|B|}\sum_{j=1}^n\prod_{i\in B} A_{ij}.
+\]
+Then, with the sum over unordered set partitions of $[n]$,
+\[
+                      \per A=\sum_\pi \prod_{B\in\pi} w(B).                 \tag{1}
+\]
+Expand the column sums and fix a map $f$ from rows to columns. Each block must lie in one fiber of $f$. In a fiber of size $d$ the sum over partitions of the products of $c_{|B|}$ is the signed sum over all permutations of those $d$ elements. Indeed a cycle on $a$ specified elements has $(a-1)!$ orders and sign $(-1)^{a-1}$. For $d\ge2$, multiplication by a fixed transposition pairs opposite signs. Empty and singleton fibers give one. Only bijections survive. This is an integer identity, hence valid also in positive characteristic and with zero divisors.
+
+\lead{What makes the bound possible.} A fixed cutoff can be expensive for some block sizes. Instead, choose the cutoff from the block counts, then choose a group order separately for each class. This uses the freedom to evaluate different parts of a sum in different ways.
+
+\lead{Formal statement.} In \code{Permanent.Gates.permanentFamily}, one family computes the defining permutation sum for every $n$. Lean checks both the exact eventual inequality above and the rounded asymptotic bound. The proof uses a numerical certificate with 326 rules, verified by native evaluation.
+\note{Research draft for independent review. The proof uses Lean 4.19.0 with Mathlib and \code{Lean.ofReduceBool}. The accompanying archive contains the formal sources, certificate and replay instructions. No claim of priority is made.}
+\newpage
+\topline{02 \quad THE CHECKED OUTPUT}{From an ordered plan to a partition sum}
+For a partition $\pi$, let $b_a$ be its number of size-$a$ blocks. The selector sees the size of each row's block, pooled at 86. It chooses one rule per profile, by \code{Certified.profileOnly}. The rule specifies a cutoff $C\le85$, a tier threshold $k<C$ and a split. Call a block ordinary if its size is at most $C$. Set $q=\sum_{a>C}b_a$.
+
+\lead{Classes.} Give each row a fixed group by its zero-based index modulo $K=\max(2,\lfloor\log_2(n+1)\rfloor)$. The type of an ordinary block is its vector of group counts. Replace the remaining blocks temporarily by their individual rows, each carrying a singleton type distinguished from an ordinary singleton. The class signature contains the row counts $ab_a$ by size, the multiplicities of ordinary types, the leftover singleton counts by group, the rule index and $q$. The target in \code{MatrixPlan} recovers $b_a$ by integer division for $a>0$, with value zero at $a=0$.
+
+The set $\cls$ of realized signatures is the image of all maps $[n]\to[n]$ under the signature of their nonempty fibers. Every partition occurs by giving its blocks distinct labels. Image formation keeps one copy of each signature. A representative supplies the template. Its particular row names do not constrain the choices of actual row subsets.
+
+\lead{Placements.} An ordinary action chooses a nonempty row subset of its prescribed type. A deferred action chooses one row in its prescribed group and a column. On each side the chosen subsets are disjoint and their types match the template as a multiset. At most $q$ columns on each side receive deferred rows. The two sides must use complementary row sets. Write $P$ for the ordinary subsets, $D$ for the deferred rows and $f:D\to[n]$ for their column assignments.
+
+\lead{Explicit output.} For each such ordered pair of sides, the scalar contribution checked by \code{markedClass} equals
+\[
+ \prod_{B\in P}w(B)\prod_{i\in D} A_{i,f(i)}
+ \ \sum_{\substack{Q\text{ partition of }D\\
+             \operatorname{shape}(P)+\operatorname{shape}(Q)=b}}
+    \ \prod_{B\in Q}\bigl({\bf1}_{|B|>C}\,{\bf1}_{f\text{ constant on } B}\,c_{|B|}\bigr).
+ \tag{2}
+\]
+Here shape counts blocks by size. The quantity \code{expandedSum} sums (2) over the two sides and all $z\in\cls$. Empty products equal one. A deferred partition contributes once, even if several blocks use the same column.
+
+\lead{Example.} For a cutoff of two and a shape with one singleton and two triples, the ordinary action chooses the singleton. Six deferred rows remain. If all six use one column there are $\binom63/2=10$ unordered pairs of triples. Each pair contributes $c_3^2=4$ before the entry weights. The two triples are distinguished by their row sets, even at a shared column.
+\note{Lean definitions use indices starting at zero. The class code stores group multiplicities, never the actual chosen row subsets. The passage from the moment kernel to (2) is in \code{CompletionPlan.lean}, \code{MarkedPlan.lean} and \code{MatrixPlan.lean}.}
+\newpage
+\topline{03 \quad REINDEXING ARGUMENT}{Why every term occurs exactly once}
+\lead{Claim.} For every chosen family of plans satisfying the checked specification, the sum of (2) over the realized signatures and complementary placements is (1).
+
+\lead{The two sides partition the template.} For each block the owner is the earliest group it meets in the rank order chosen for its class. All copies of one type have the same owner, since the support of their group-count vectors agrees. A type is on the left when the owner's rank is below $\lfloor K/2\rfloor$ and on the right otherwise. By \code{taskSame}, a whole ordinary block gives one distinct template action. Two distinct blocks have different row sets. Each deferred row gives one distinct template action. The two filtered task sets consequently contain exactly the required multiplicities in total. Formally, \code{layoutRegular} supplies the regularity hypothesis in \code{oneSplit}, and the two sorted-list hypotheses are fields of the plan.
+
+\lead{Forward map.} In (1) fix a partition $\pi$. Leave the column sums inside $w(B)$ unexpanded for ordinary blocks. For each larger block choose one column. This gives a term indexed by $\pi$ and a map $\gamma$ on its larger blocks. Use its signature $z$, take $P$ to be its ordinary blocks and $Q$ its larger blocks, and set $f(i)=\gamma(B)$ for $i\in B\in Q$.
+
+The action set consists of $P$ and the pairs $(i,f(i))$ for $i\in D$. Since the signature agrees with its representative, the action types match the concatenated lists as a multiset. The group map is the same for the representative and the actual rows. The lemma \code{oneSplit} gives a unique split matching the two lists. Both sides are packings and complementary. At most $q=|Q|$ columns occur in the union, so each side and every prefix passes the support test. The term with this $Q$ in (2) has exactly the original weight. In particular there is no factorial for the order of copies.
+
+\lead{Inverse map.} In (2) discard terms violating either indicator. The surviving structural choices give the partition $\pi=P\cup Q$, with disjoint ground sets for $P$ and $Q$. The shape test fixes its row counts at every size. Thus the selector gives the same rule. Since its cutoff is $C$, its ordinary blocks are precisely $P$. Their multiplicities and the leftover row counts agree with the two lists by multiset matching. Moreover $|Q|=\sum_{a>C}b_a=q$. Hence the signature recomputed from $\pi$ is exactly $z$. On a nonempty $B\in Q$ the common column of $f$ uniquely determines $\gamma(B)$.
+
+The multiset test is sufficient. Summing the coordinates of a group-count vector recovers the size of an ordinary block. For a deferred action the type records precisely its group, independently of the chosen column. The two kinds are separately tagged, even when both use one row. Thus the counts record all the information needed to test the signature.
+
+These maps are inverse. Uniqueness of the split recovers both original sides, and $Q$ itself records any distinction between blocks sent to the same column. This proves the claim, with no cancellation or division needed in the reindexing.
+\note{\code{Permanent.Finish.Reindex.permanentValue} proves \code{expandedSum pick P A = A.permanent}. In the formal version the map $f$ is extended by the identity off the deferred rows, so those extra coordinates carry no multiplicity.}
+\newpage
+\topline{04 \quad COMPUTER-ASSISTED LEMMA}{The operation budget across all classes}
+Write $s_n=\lfloor\sqrt{2n}\rfloor$, $D_n=(n+1)^{s_n+1}$, and let $a_z,b_z,c_z$ denote the measured operation counts for the two shared tables and their join. The subscripts here refer to classes. The symbols are separate from the shape and factorial weights on the preceding pages. With $P(n)$ given on page 6, the lemma \code{verifiedBudget} gives, eventually,
+\[
+ \sum_{z\in\cls}2D_n^2\bigl(a_z+b_z+c_z+P(n)\bigr)
+       \ \le\ (1.924555044)^n .                                      \tag{3}
+\]
+One selection and one family of ordered plans work for all matrix inputs. The theorem \code{Search.searchedBudget} also covers every order minimizing the peak in the search on page 8. Appendices A and B explain how prices and a single group order control all the intermediate tables.
+
+\lead{Concrete certificate.} There are 326 rules with 35,865 intervals and 86 size coordinates. The new witness contains signed caps $U_{ia}$, positive row scales $m_i$ and nonnegative weights $w_i$. At an endpoint $e$, a positive multiplier $\beta_e$ and nonnegative earlier-row weights $\lambda_{ej}$ certify, coordinatewise,
+\[
+ \beta_e\,10^{18}\bigl(\widehat F_{iea}-0.944524933\bigr)
+    +\sum_{j<i}\lambda_{ej}U_{ja}\ \le\ m_iU_{ia},
+ \qquad \sum_i w_i U_{ia}<0 .
+\]
+Here $\widehat F$ uses rational upper bounds on logarithms and the tangent fee envelope. \code{WitnessReal} and \code{WitnessFee} prove the upper estimates. \code{WitnessCover} and \code{WitnessSpan} handle all required grid positions, including the omitted initial pass when the first tier is empty. A single interpolation parameter works for all sizes.
+
+For a nonempty profile, sum the caps over its rows, counting size $a\ge86$ at 86. Choose the first negative sum. All predecessor sums are nonnegative, so summing the displayed endpoint inequality gives strict negativity of the fee excess at both endpoints. The chord inequality extends the estimate to the required positions. This is the direct route through \code{WitnessRules} and \code{CertifiedPlan}. It uses newly rounded caps, so a near-tie can select a different rule from earlier drafts.
+
+\lead{From positions to total work.} The prefix and ordering lemmas supply one good group order per realized class. In detail, \code{prefixPeak} and \code{allPrefixes} bound the number of keys at every prefix by $2^{0.94452493325n}$, before the last label is attached. The keys consist of group-compatible masks and column-load vectors of bounded mass and support. Each task consumes a priced prefix. The count of labels, operations per key and class codes is absorbed in the slack between $0.944524933$ and $0.944524934$. The checked comparison $2^{0.944524934}<1.924555044$ then gives (3).
+\note{Trust boundary. \code{Permanent.Exact.numeric} uses \code{native\_decide}, which introduces \code{Lean.ofReduceBool}. The proof also uses \code{propext}, \code{Classical.choice} and \code{Quot.sound}. A separate Python checker evaluates the same integer inequalities from the data file.}
+\newpage
+\topline{05 \quad ARITHMETIC REALIZATION}{Sharing the tables and computing the join}
+Fix a class. Work first with formal size markers $\xi_a$. Give an ordinary block $B$ weight $\xi_{|B|}w(B)$ and a deferred action $(i,j)$ weight $A_{ij}$. Store the used row mask on the left and the missing row mask on the right. Store the deferred load per column and a last-label index that orders equal types. The starting state has weight one. Use increasing type ranks and, within a type, increasing row labels. An action's label is the smallest row in its least numbered occupied group, shifted up by one for zero-based rows. Disjoint actions have distinct labels. Zero is the start marker. This gives one history per unordered placement.
+
+Allow only the next required type, fresh rows, a strictly increasing pair of rank and label, and updated loads with entries at most $n$ and support at most $q$. Multiply by the action weight and sum contributions at the same destination.
+
+\lead{Sharing.} For each layer create one wire for each destination sum. Empty sums use zero. The options, validity tests and destinations depend on combinatorial indices only. The charge \code{expandOps} includes recomputing each ordinary block sum, multiplying by its marked constant, multiplying by the previous entry, and accumulating the result. It even reserves an extra addition per source. Final label removal adds entries with equal underlying key once, as charged in \code{buildTable}. Read earlier layers by wire. Thus $a_z+b_z$ covers both tables, with no re-evaluation per output. A join pairs equal terminal masks.
+
+\lead{Column kernel.} With $M_0=1$, for $1\le t\le2n$ form
+\[
+ M_t=\sum_{C<a\le t}\binom{t-1}{a-1} c_a\xi_a M_{t-a}.
+\]
+Choose the block of a distinguished label to obtain this recurrence. For two load vectors $d,e$, the product $\prod_j M_{d_j+e_j}$ accounts for all deferred partitions lying within columns. This is \code{interpretation}. The coefficient with exponents $b_a$ enforces the shape test of (2).
+
+\lead{Triangular transform.} Adjoin $u$ with $u^{n+1}=0$. For $0\le i,j\le n$ form $S_{ij}=\mathbf1_{i=j}+uM_{i+j}$. Compute $S=LDL^\top$ with unit lower triangular $L$ by successive symmetric elimination. At every step the remaining matrix is the identity modulo $u$. Thus a pivot $d$ has inverse $\sum_{i=0}^n(1-d)^i$. Off-diagonal entries are divisible by $u$, preserving the invariant in the Schur complement. These factors depend only on the class.
+
+Apply $L^\top$ along each of the $n$ load coordinates to both tables, reading zero outside the domain. Each output entry costs at most $n+1$ products and as many additions per pass. A nonzero term can only decrease a coordinate, so the padded domains are closed under the transform. Multiply the results on their intersection using the corresponding product of diagonals and sum. Expanding gives the original bilinear sum with kernel $\prod_j S_{d_j,e_j}$. Its $u^n$ coefficient is the desired kernel because all $n$ slots must supply their linear term.
+
+\note{\code{Explicit.factor} defines the recursion. \code{Explicit.computes} proves the resulting value is the permanent. \code{GateTable.lean} and \code{GateJoin.lean} build computations that reuse earlier entries and charge the operations at every layer.}
+\newpage
+\topline{06 \quad GATE ACCOUNTING}{Realizing the budget over the base ring}
+\lead{Truncation.} Retain $u$ through degree $n$. Keep exponents $0,\ldots,n$ for every active marker ($b_a>0$), and only exponent zero for every other marker. All indices are nonnegative. Any pair of monomials contributing to a retained slot must itself have both factors retained. Therefore convolution on the box is exact there. The target lies in this box, and with $s$ distinct active sizes,
+\[
+ \tfrac12 s(s+1)\le n,\qquad
+ (n+1)^{1+s}\le(n+1)^{1+s_n}=D_n .
+\]
+Use a dense array, padding with zeros if needed. An addition or subtraction takes at most $D_n$ base gates. A product takes at most $D_n^2$ pairwise multiplications and $D_n^2$ additions into the appropriate coefficients. Projection, marker inputs and embedded scalars use existing wires. This implements every charged extension operation in at most $2D_n^2$ base gates.
+
+\lead{Setup.} Put $m=n+1$. Allocate the following number of extension operations per class, counting base operations here as extension operations as well.
+\[
+\begin{array}{lr}
+\text{Integers, factorials and signed weights through }2n & 8m\\
+\text{Pascal triangle through }2n & (2n+1)^2\\
+\text{Moments through }2n & 3(2n+1)^2\\
+\text{Shifted matrix entries} &2m^2\\
+\text{Geometric inverses of pivots} &m(2n+3)\\
+\text{Multipliers below the diagonal} &m^2\\
+\text{Schur updates} &3m^3\\
+\text{Accumulate the extracted scalar} &1
+\end{array}
+\]
+Form successive integers by adding one and use $c_{a+1}=0-a c_a$ for $a\ge 1$. Attach each marker by one multiplication. Pascal entries require at most one addition each. Each moment summand needs two products and one addition. Compute each inverse by Horner's rule after forming $1-d$. With $v$ the column of multipliers, each update $S_{ij}\gets S_{ij}-v_i d v_j$ uses two products and one subtraction. The displayed sum $P(n)$ is at most $(n+1)^8$ for $n\ge2$, checked by \code{setupFits}.
+
+\lead{Compiling a class.} Replace each extension value by its retained coordinates. Induction on the operations implements each new array from the available wires within the stated factor. Read the slot $(n,b)$ and add it to the total. Its addition fits the last unit of $P(n)$. Summing over all classes gives (3).
+\note{\code{MarkerBox} and \code{MarkerOps} check the indices and convolution. \code{GateLift} lifts computations to coordinates. \code{GateSetup}, \code{GateFactor} and \code{GateClass} pay the displayed setup costs. \code{GateEnd} includes the sum over classes.}
+\newpage
+\topline{07 \quad THE CIRCUIT THEOREM}{One circuit for every input of a given size}
+\lead{Why a further argument is needed.} A bound on the cost of producing the answer for each fixed matrix could allow a different program for each input. We now choose the program before any entries are supplied.
+
+\lead{From sets of values to gates.} A trace $S\longrightarrow T$ of cost $k$ records values available at the start and finish. An empty trace costs zero. One step inserts $x+y$, $x-y$ or $xy$ for $x,y\in S$ and costs one. Traces compose by adding costs. An upper bound on cost may be increased. Initially the set contains just $0,1$ and the matrix entries. By pages 2--6, for $n$ sufficiently large a trace produces the permanent at cost at most $(1.924555044)^n$.
+
+Maintain a wire for each available value. At a binary step take the two previously assigned wires, append one gate and assign its output to the new value. Older wires remain available. Composition concatenates these extensions, and increasing a bound needs no gates. Thus a trace of cost $k$ gives a list with at most $k$ gates and an output wire. Every reference to another gate has a strictly smaller index. Equal values can share a wire. This induction is \code{Gates.fromTrace}.
+
+\lead{Choose a symbolic input.} Start with $K_0=\mathbb Z$ and form $K_{j+1}=K_j[X_{j+1}]$. Arrange the $n^2$ indeterminates in a matrix $X$ over $K=K_{n^2}$. Apply the trace theorem \emph{once}, to $X$, and fix the resulting circuit $C$. For any commutative ring $R$ with identity and any matrix $A$ over it, successive polynomial evaluation supplies a homomorphism $\phi:K\to R$ with $\phi(X_{ij})=A_{ij}$. It preserves the constants and all three gate operations. Induction on the gate list therefore gives
+\[
+       C(A)=\phi(C(X))=\phi(\per X)=\per A.
+\]
+The final equality follows by mapping the defining finite sum of products. Any wire sharing based on equality in $K$ stays valid after specialization. Neither gate selection nor wiring depends on $R$ or $A$.
+
+\lead{All dimensions.} Below the threshold use the defining permutation sum, including the empty product at dimension zero. Choose one circuit per dimension. Its size satisfies the eventual inequality in the theorem, hence is $O(1.92456^n)$. \hfill$\square$
+
+\note{\code{CircuitList.lean} specifies the gate syntax, reference checks, size and evaluation. \code{UniversalCircuit.lean} proves the symbolic specialization. \code{Family.lean} proves the all-dimensions statement using Mathlib's Big O relation. \code{TrustAudit.lean} inspects the dependencies of that proof.}
+\newpage
+\topline{08 \quad SEPARATE CONSTRUCTION ARGUMENT}{Finding the order without building the tables}
+\lead{Class enumeration.} Enumerate profiles using at most $s_n$ sorted pairs of size and multiplicity whose weighted sum is $n$. Choose the first negative cap sum on page 4. Enumerate multiplicities from $0$ to $n$ of the possible ordinary types. There are at most $(K+1)^{85}$ types by listing up to 85 group names in sorted order with padding. Check the totals at each size and reject any overdraft in a group. The unused counts determine the deferred rows by group. These tests suffice. Allocate available rows in each group as prescribed, then split the leftovers arbitrarily into the required larger sizes. This realizes a representative. The number of trials is at most
+\[
+            (n+1)^{2s_n+1+(K+1)^{85}}=2^{o(n)}.
+\]
+Only canonical encodings are emitted. Changing the representative preserves the ordered sequence of types. Reordering copies of a type within its run preserves every prefix histogram and deferred count. These are the only template data used in the table domains.
+
+\lead{Order search.} Try all $K!$ group orders. Let $l=\lfloor Kp/10^{18}\rfloor$ for the rule's grid pivot $p$. A type's owner rank is the least rank in its support. Visit ranks below $l$ twice in increasing order, first taking deferred rows and ordinary sizes through $k$, then ordinary sizes above $k$. Next visit ranks from $l$ up to, but excluding, $\lfloor K/2\rfloor$ in increasing order, taking all types. The right table visits the remaining ranks in decreasing order. Break ties between types lexicographically. Number the resulting type runs from one. The clock, injectivity and ordering requirements in \code{ChoosePlan} follow directly.
+
+At a prefix let $h_g$ be its marked count in group $g$ of size $n_g$, using missing rows on the right, and let $m$ be the number of deferred actions processed. The key count before the last label is
+\[
+  \left(\prod_g\binom{n_g}{h_g}\right)
+  \sum_{j=0}^{\min(q,m,n)}\binom{n}{j}\binom{m}{j}.
+\]
+Choose the mask independently in each group. Choose $j$ positive coordinates, then a positive list with sum at most $m$ by selecting its $j$ increasing partial sums from $[m]$. As $m\le n$, the coordinate cap is automatic. This includes the all-zero vector. Compute each maximum over both sides and every prefix, including empty and final prefixes. Minimize this integer. The certificate uses fixed integers. Binomial coefficients and the resulting counts have polynomial bit length. The search uses $K!\,\mathrm{poly}(n)=2^{o(n)}$ bit operations per class.
+
+\lead{Generating gates.} By \code{bestForEveryPartition}, this minimum is at most $2^{0.94452493325n}$ for all sufficiently large $n$. The same choices enumerate keys with polynomial delay. Per key there are at most $n+1$ labels and polynomially many actions since the cutoff is at most 85. Generate transitions from sources and sort by destination to add incoming terms. Sorted lists also locate preceding wires for a transform pass. Each index takes polynomially many bits, and sorting adds only a polynomial factor. The join performs polynomially many operations per padded key. Including class trials and the $2D_n^2$ coefficient cost, the construction takes $2^{0.94452493325n+o(n)}=O(1.92456^n)$ steps to emit the circuit. This counts wiring, without assuming fast arithmetic on encoded ring values.
+\note{The circuit theorem on page 7 is independent of the construction time. Lean checks the minimum-peak implication and its budget. The key enumeration, wiring algorithm and time to emit the circuit are written arguments.}
+\newpage
+\topline{A \quad CERTIFICATE DETAILS}{From table sizes to 86 inequalities}
+Use binary logarithms. Fix the profile, class and a rule with split fraction $r$. Call a row in a block of size $a$ first tier if $a\le k$, second tier if $k<a\le C$, and deferred otherwise. Use $a=86$ to represent all larger sizes too. This can only increase the charge for a deferred row below.
+
+\lead{Bounding the keys.} Take positive $x,w,z,y$ with $x\le1$ and $zy\le1$. Write
+\[
+ (J,L,H,B,V,W,T)=\log_2(1+x,1/x,1+w,1/w,1+z,1+y,1/(zy))
+\]
+componentwise. In a group with $h$ marked rows out of $N$, the log mask count is at most $NJ+hL$ by the binomial theorem. The bound $NH+hB$ works as well. A forced mask costs zero. For $m$ deferred actions, multiply the load sum on page 8 by $(zy)^q$. Replacing this factor by $(zy)^j$ in its $j$th term can only increase it. The resulting sum is bounded by $(1+z)^m(1+y)^n$. Thus the log load count is at most $mV+nW+qT$. Since $T\ge0$, allocate $T/a$ to each deferred row.
+
+\lead{Three passes.} Give each group an independent uniform key in $M=10^{18}$ bins. At a grid position $s$, denote the fractions priced at $w$ and $x$ by $X,Y$, respectively. For the passes on page 8 the pairs are
+\[
+ (s,1-s)\quad(0\le s\le r),\qquad
+ (r-s,1-r)\quad(0\le s\le r),\qquad
+ (0,1-s)\quad(r\le s\le 1/2).
+\]
+The remaining groups are full. The expected charge per row is bounded by $YJ+XH+W$ plus the following term, with $[v]_+=\max(0,v)$.
+\[
+\begin{array}{ll}
+  XB+YL(1-Y^{a-1}) & \text{first tier},\\
+  {[YL+XB]}_+\bigl(1-(X+Y)^{a-1}\bigr) & \text{second tier},\\
+  XB+(1-Y)V+T/a & \text{deferred}.
+\end{array}
+\]
+Indeed, a block touching $b$ distinct groups has $b-1$ other independent keys after fixing the group of a row. If those other groups must all lie in a fraction $t$ to avoid exposure, the exposure probability is $1-t^{b-1}\le1-t^{a-1}$. Here $t=Y$ for first-tier spill and $t=X+Y$ for the second tier. In the latter case the two regions share the same exposure probability. Combine their coefficients before bounding it, since $B$ may be negative.
+
+\note{The formulas are in \code{FeeCheck.charge} and the probability calculation is in \code{Analysis/Bins.lean}. During the first pass $X+Y=1$. In the last pass $X=0$, and both ordinary tiers have the same charge.}
+\newpage
+\topline{B \quad CERTIFICATE DETAILS}{One order controls every prefix}
+\lead{Why endpoints suffice.} At a span midpoint $b$, replace $t^d$ by its tangent $b^d+d(t-b)b^{d-1}$ for $d\ge1$ and use one for $d=0$. This is a lower bound for $t\ge0$. In the first-tier expression apply it to $Y^a$ after expanding. In the second pass $Y$ is constant, $X=r-s$ and $B\le0$. The two factors of the second-tier term, after the tangent replacement, are nonnegative, nondecreasing convex functions of $s$. Their product is convex, hence below the chord through its endpoints. The other passes reduce to zero or the first-tier spill term. The interpolation weight is common to all sizes, so the weighted sum obeys the same bound. The endpoint prices use rational upper estimates for the logarithms.
+
+When $k=0$ and $r>0$, the first visit does no first-tier work. The initial point of the second pass controls the first pass by $w\ge1$ and $xw\le1$ at that point. For the right table, a suffix of fraction $t\le1/2$ contributes a spill factor $t(1-t^{a-1})$. This increases up to $1/2$, since $a/2^{a-1}\le1$. The terminal forward prices therefore suffice. The formal reductions are \code{initialDominates} and \code{reverseFromHalf}.
+
+\lead{Simultaneous bounds.} A row indicator depends on at most 85 group keys. Each key occurs in at most $85L_0$ row neighborhoods, with $L_0=\lfloor n/K\rfloor+1$. Indicators on disjoint neighborhoods are independent, so each relevant count has variance at most $85^2nL_0$. For $j\le3M$ stages use at most $12j+M$ tests, including bin sizes. Bounding the sum of squared deviations yields one assignment for which every deviation is at most
+\[
+ E=\sqrt{2(12j+M)n\,85^2L_0}.
+\]
+Each of the five counts for the two mask regions, their marked rows and the deferred load then differs from its mean by at most $4E$.
+
+\lead{Rounding.} Eventually $K,L_0,E\le e=n/10^{54}$. Sort groups by their sampled keys. Assign rank $i$ the bin $\lfloor((i+1)M-1)/K\rfloor$. Both bin systems have at most $n/M+2e$ rows per bin. Their threshold sets are nested for each threshold. The discrepancy per threshold is at most $2Me$, so at most $2M^2e$ rows change bins. Including their blocks touches at most $u=85\cdot2M^2e$ rows. A partial visit affects at most $85(n/M+2e)$ further rows. Five prices of magnitude at most 128 bound the log loss by
+\[
+ 640\bigl(3u+4E+85(n/M+2e)\bigr)\le n/(4\cdot10^9).
+\]
+This gives the prefix exponent on page 4. Searching all group orders can only improve the peak.
+
+\note{See \code{simultaneousCuts}, \code{RankPeak.fixedWidth}, \code{visitFrame} and \code{allPrefixes}. The very large sufficient group counts in this argument explain why the result does not predict useful performance at small dimensions.}
+\end{document}

@@ -1,0 +1,23 @@
+Rechecking last module on the fresh outputs
+'Permanent.Gates.freeVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Gates.mapCircuit' depends on axioms: [propext]
+'Permanent.Gates.universalCircuit' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Gates.universalCircuit :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ C,
+        ↑C.code.size ≤ (1924555044 / 1000000000) ^ n ∧
+          ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R), C.eval A = A.permanent
+Checking Family
+'Permanent.Gates.directCircuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Gates.permanentFamily' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Gates.permanentFamily :
+  ∃ C,
+    (∀ (n : ℕ) (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R), (C n).eval A = ∑ σ, ∏ i, A (σ i) i) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, ↑(C n).code.size ≤ (1924555044 / 1000000000) ^ n) ∧
+        (fun n => ↑(C n).code.size) =O[Filter.atTop] fun n => (192456 / 100000) ^ n
+Checking TrustAudit
+Full axiom list for permanentFamily: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+Direct use of Lean.ofReduceBool: Permanent.Exact.numeric._proof_1 : Permanent.Exact.accept Permanent.Exact.witness =
+  true
+PASS. Permanent.Gates.permanentFamily and dependency audit.

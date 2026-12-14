@@ -1,0 +1,6 @@
+# Preserve exact bytes in the archived proof and its checksummed inputs.
+proof/** -text
+proof/*.pdf binary
+proof/anchors.txt -diff
+proof/batches.txt -diff
+proof/schedule.csv -diff
