@@ -1,0 +1,10 @@
+PASS n = 0 vertices = 2 edges = 1 cases = 9 symbolic = True
+PASS n = 1 vertices = 3 edges = 2 cases = 9 symbolic = True
+PASS n = 2 vertices = 17 edges = 23 cases = 9 symbolic = True
+PASS n = 3 vertices = 93 edges = 149 cases = 521 symbolic = True
+PASS n = 4 vertices = 587 edges = 969 cases = 9 symbolic = True
+PASS n = 5 vertices = 2190 edges = 3687 cases = 9 symbolic = True
+PASS n = 6 vertices = 11920 edges = 19678 cases = 9 symbolic = True
+PASS n = 7 vertices = 38582 edges = 64786 cases = 9 symbolic = True
+PASS n = 8 vertices = 190744 edges = 313239 cases = 9 symbolic = True
+PASS fixed-cutoff illustration. Graph sizes here do not test the asymptotic bound.

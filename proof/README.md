@@ -1,5 +1,7 @@
 # A two-table circuit for the permanent
 
+The [ABP supplement](Permanent_ABP.pdf) extends this result. The [complete replay instructions](README_ABP.md) cover the branching program and determinant proofs as well as the original circuit.
+
 Start with Permanent_Circuit.pdf. Page 7 explains the quantifiers. Page 8 is a separate written argument. Appendices A and B explain the numerical certificate and the estimates for all prefixes.
 
 ## Replay on the previously prepared Mac

@@ -1,41 +1,41 @@
-# A two-table circuit for the permanent
+# Branching programs for the permanent
 
 **David Schechter · Research draft for independent review**
 
-This repository contains a Lean 4 proof and a separate Python checker for an arithmetic circuit upper bound for the permanent. The research and formalization were developed with assistance from OpenAI models.
+[Five-page ABP supplement](proof/Permanent_ABP.pdf) · [Companion circuit paper](proof/Permanent_Circuit.pdf) · [Combined Lean theorem](proof/SharpRate.lean) · [Reproduce the checks](proof/README_ABP.md)
 
-[Read the revised manuscript (PDF)](proof/Permanent_Circuit.pdf) · [LaTeX source](proof/Permanent_Circuit.tex) · [Final Lean theorem](proof/Family.lean) · [Reproduction instructions](proof/README.md#fresh-setup-without-the-earlier-project)
+For each dimension $n$, the same algebraic branching program computes the permanent over every commutative ring with identity. The program is fixed before the ring and the input matrix are chosen. The proof also gives a determinant representation with the same asymptotic bound.
 
-## Result
+| Construction | What the bound counts | Eventual upper bound | Lean theorem |
+| --- | --- | --- | --- |
+| Algebraic branching program (ABP) | Vertices plus edges | $1.924555043^n$ | [permanentABP](proof/BranchFamily.lean) |
+| Determinant representation | Matrix dimension | $1.924555043^n$ | [permanentProjection](proof/DetFamily.lean) |
+| Original division-free circuit | Binary arithmetic gates | $1.924555044^n$ | [permanentFamily](proof/Family.lean) |
 
-For each dimension $n$, a single division-free circuit computes the permanent of every $n$ by $n$ matrix over every commutative ring with identity. For sufficiently large $n$, its size is at most $1.924555044^n$, which gives an $O(1.92456^n)$ bound. Size counts binary additions, subtractions and multiplications. The circuit may reuse wires. Only matrix entries and the constants zero and one are free inputs.
+The ABP uses edge labels $1$, $-1$ and input entries. The determinant matrix also permits zero. The [joint theorem](proof/SharpRate.lean) bounds both new quantities by $2^{(0.94452493325+\varepsilon)n}$ for every fixed positive $\varepsilon$ and all sufficiently large $n$.
 
-**Scope of the bound.** The formal theorem establishes circuit size. Correctness holds for every dimension. One width estimate in the current proof requires $n > 2^{10^{138}}$, so the size bound gives no practical crossover point. Page 8 gives a separate written argument for the time to generate the wiring. Lean does not verify that time bound.
+## How the ABP proof works
 
-Appendix C compares the circuit model with prior work on algebraic branching programs and explains the dimension requirement. The revised manuscript leaves the Lean theorem and numerical certificate unchanged.
+The companion circuit pairs many outputs of two shared tables. The ABP proof [reverses the entire right computation](proof/LinearDual.lean) once, so all pairs can use the same table. A [finite linear recurrence](proof/LinearLD.lean) implements the triangular factors. The [path-sum proof](proof/BranchPaths.lean) connects the resulting graph to the permanent. The [determinant construction](proof/DetFrame.lean) uses two extra rows and columns per linear step.
 
-## How to review the proof
+The supplement addresses the ABP size question left open in the earlier manuscript. Both papers remain available as LaTeX sources for the [supplement](proof/Permanent_ABP.tex) and [companion](proof/Permanent_Circuit.tex).
 
-- [CircuitList.lean](proof/CircuitList.lean) defines the gates, permissible references, evaluation and cost.
-- [UniversalCircuit.lean](proof/UniversalCircuit.lean) chooses a single circuit before the ring and matrix are supplied.
-- [Family.lean](proof/Family.lean) gives the final statement, including the permutation sum and asymptotic bound.
-- [TestBook.lean](proof/TestBook.lean) checks the numerical witness using native evaluation. [TrustAudit.lean](proof/TrustAudit.lean) inspects the theorem dependencies.
-- [audit_anchors.py](proof/audit_anchors.py) checks the same certificate separately using Python integers.
+## Scope and verification
 
-## Reproduce the checks
+Correctness holds for every dimension. The bounds are asymptotic. One width estimate in this proof requires $n > 2^{10^{138}}$. This gives no practical crossover. The formal results concern size. Page 5 of the supplement gives a separate written argument about generating the wiring.
 
-From the repository root, verify the inputs and run the numerical checker with Python 3.
+The Lean 4.19.0 replay includes 120 project modules. The [dependency audit](proof/CombinedAudit.lean) locates a single direct use of `Lean.ofReduceBool` in the [finite certificate check](proof/TestBook.lean). That step relies on native evaluation. The independent Python checker uses integer arithmetic.
+
+Run the following from the repository root with the pinned Mathlib cache available. See the [setup instructions](proof/README_ABP.md) for a fresh checkout.
 
 ```sh
 cd proof
 shasum -a 256 -c SHA256SUMS
 python3 audit_anchors.py
+python3 check_paths.py
+sh verify_abp.sh
 ```
 
-For Lean 4.19.0, start with the [fresh setup instructions](proof/README.md#fresh-setup-without-the-earlier-project) from inside the `proof` directory. With the pinned Mathlib cache available, run `sh verify.sh` there. Paths in the earlier Mac walkthrough refer to the standalone archive. In this repository the same files are under `proof/`.
+[Lean replay](proof/results/lean-replay.txt) · [Additional kernel replay](proof/results/kernel-replay.txt) · [Numerical checker](proof/anchor-output.txt) · [Small graph tests](proof/results/check-paths.txt)
 
-## Verification and trust
-
-The recorded Linux replay rebuilt 99 local modules, then checked the family theorem and its dependencies. The final proof uses `propext`, `Classical.choice`, `Quot.sound` and `Lean.ofReduceBool`. The last dependency is used to accept the numerical certificate and requires trust in Lean's native evaluation.
-
-[Lean build log](proof/replay-99.txt) · [Theorem and axiom report](proof/replay-family.txt) · [Python output](proof/anchor-output.txt)
+The research and formalization were developed with assistance from OpenAI models. This draft makes no priority claim.

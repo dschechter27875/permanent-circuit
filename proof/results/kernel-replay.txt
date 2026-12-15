@@ -1,0 +1,4 @@
+Replaying 1737 project declarations in combined proof outside TestBook from 120 supplied modules
+PASS kernel replay of Permanent.ABP.permanentABP
+PASS kernel replay of Permanent.Projection.permanentProjection
+PASS kernel replay of Permanent.ABP.bothFamilies

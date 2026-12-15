@@ -1,0 +1,170 @@
+% pdfLaTeX, two passes
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathpazo,charter}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.86in,bottom=.9in,footskip=.41in]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={David Schechter},pdftitle={Branching programs for the permanent},pdfsubject={Computer-assisted proof draft for independent review}}
+\definecolor{ink}{HTML}{25231F}
+\definecolor{rust}{HTML}{98482D}
+\definecolor{quiet}{HTML}{655E55}
+\definecolor{hair}{HTML}{D6CCC2}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{quiet}\small Permanent branching programs \enspace / \enspace Proof draft for review}
+\fancyfoot[R]{\color{quiet}\small December 15, 2026 \enspace / \enspace \thepage}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\cls}{\mathcal Z}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\lead}[1]{{\color{rust}\bfseries #1}}
+\newcommand{\topline}[2]{\noindent{\color{rust}\small\bfseries #1}\par\vspace{2pt}{\fontsize{20}{24}\selectfont #2\par}\vspace{2pt}{\color{hair}\hrule}\vspace{5pt}}
+\newcommand{\note}[1]{\par\vfill{\color{hair}\hrule}\vspace{5pt}{\color{quiet}\fontsize{9.5}{11.8}\selectfont\raggedright #1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\m}{\mathcal M}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}\color{ink}
+\fontsize{11.1}{14.1}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+\newcommand{\ABP}{\mathsf{ABP}}
+\newcommand{\mD}{\mathop{\rm det}}
+\newcommand{\base}{1.924555043}
+\newcommand{\rhoo}{0.94452493325}
+\topline{01 \quad MAIN RESULT}{Branching programs for the permanent}
+{\color{quiet}David Schechter\hfill Supplement to \emph{A two-table circuit for the permanent}}\par
+\lead{Theorem.} There is a family of acyclic algebraic branching programs $B_n$ with edge labels in $\{1,-1,X_{ij}\}$ and at most two incoming edges per vertex. There is also a family of $m_n\times m_n$ matrices $T_n$ with entries in $\{0,1,-1,X_{ij}\}$. For every $n\ge0$, every commutative ring $R$ with identity and every $A\in R^{n\times n}$,
+\[
+ \sum_{\gamma:s\leadsto t\text{ in }B_n}\ \prod_{e\in\gamma}\lambda_e(A)
+   = \per A = \det T_n(A).
+\]
+Both families are chosen before $R$ and $A$. Counting vertices and edges, for all sufficiently large $n$,
+\[
+  \boxed{\quad\max\{|V(B_n)|+|E(B_n)|,\,m_n\}\ \le\ \base^n.\quad}
+\]
+More precisely, for every $\varepsilon>0$ the same families eventually satisfy the bound $2^{(\rhoo+\varepsilon)n}$. The exponent is an upper bound. Optimality is open.
+
+\lead{The obstacle.} The two tables in the companion proof produce many pairs of polynomials $(f_i,g_i)$. A circuit can multiply each pair directly. A branching program can multiply a running value by an edge label, so a gate multiplying two previously computed polynomials requires justification. Building a fresh copy of the right table for each output could lose the exponential saving.
+
+\lead{The construction.} Keep the left computation and reverse the \emph{entire} right computation. For each index $i$, connect the corresponding outputs, with the required diagonal factor between them. A path selects exactly one connection. To make the other multipliers legal, compute each column of a triangular factorization by a finite linear recurrence. The marker variables are removed by coefficient arrays.
+
+\lead{Where the permanent enters.} The underlying expansion of the permanent is a sum over partitions of the rows. A block $B$ contributes
+\[
+ (-1)^{|B|-1}(|B|-1)!\sum_{j=1}^n\prod_{i\in B}X_{ij}.
+\]
+Indeed, after fixing the chosen column for every row, each fiber contributes the sum of the signs of all permutations on that fiber. A repeated column forces cancellation. The tables group the surviving calculation by block sizes and row groups.
+
+\lead{What is reused.} The companion proves the partition identity, the class decomposition, the ordering lemma and the certified table counts. This supplement proves that the same counts suffice in the branching-program model. Pages 2--4 give the reduction and accounting. Page 5 gives the determinant construction and discusses uniformity.
+
+\note{Formal statements in Lean 4.19.0 are \code{Permanent.ABP.permanentABP}, \code{Permanent.Projection.permanentProjection} and \code{Permanent.ABP.bothFamilies}. The last theorem combines both constructions and the rate. The size statements are asymptotic. A width estimate in the underlying proof requires $n>2^{10^{138}}$. This is a restriction of the analysis and gives no practical crossover.}
+\newpage
+\topline{02 \quad JOIN}{One backward pass for all outputs}
+\lead{Linear traces.} Start with $0,1$. A step adds or subtracts available wires, or multiplies one available wire by a label in a specified set $G$. Values may be reused. A scalar $d$ \emph{acts at cost $w$} if, starting with any available $x$, one can produce $xd$ in at most $w$ steps. Product actions compose. A sum or difference takes the two actions on the same $x$ and one more step.
+
+\lead{Reversal lemma.} Suppose $g_i$ are selected outputs of one $k$-step trace, for indices $i$ in a finite set $I$. Given any available $f_i$, their pairing $\sum_i f_i g_i$ takes at most $|I|+3k$ further steps over the same label set.
+
+\lead{Proof.} Maintain requests $(c,z)$ for contributions $cz$. At the last wire $z$, sum its $r$ requested coefficients to get $c$, using at most $r$ steps. Replace the requests as follows.
+\[
+\begin{array}{c|c}
+ \text{wire removed}&\text{new requests}\\ \hline
+ z=a+b &(c,a),\ (c,b)\\
+ z=a-b &(c,a),\ (-c,b)\\
+ z=a\lambda,\ \lambda\in G &(c\lambda,a)
+\end{array}
+\]
+At most one extra step produces the new coefficients. The requested scalar is invariant, and the number of requests increases by at most $2-r$. Thus, writing $p$ for the current number of requests, the induction costs at most
+\[
+ (r+1)+(p-r+2)+3(k-1)=p+3k .
+\]
+At the leaves, requests to zero disappear and those to one are summed. The argument allows repeated output references. \hfill$\square$
+
+\lead{Example.} Take two outputs $g_1=x+y$ and $g_2=(x+y)z$, with $x,y,z$ input labels. Given left values $a,b$, reversal first forms $c=a+bz$, then returns $cx+cy$. This equals $ag_1+bg_2$. Both final multiplications use $c$ as a common starting wire.
+
+\lead{Application.} In a class, let $A_0$ be the allowed matching masks and $I,J$ the padded sets of column loads on the two sides. Apply $L^\top$ to each coordinate on both sides and denote the outputs by $p_{a,c},q_{a,c}$. The join is
+\[
+ \sum_{(a,c)\in A_0\times(I\cap J)}
+     \left(p_{a,c}\prod_{i=1}^n D_{c_i}\right)q_{a,c}.
+\]
+The left product uses $n$ scalar actions per port. Reverse the right sweeps and the shared right table together. If $a_z,b_z$ are the table charges and $c_z$ the join charge of the companion, this takes at most $3(a_z+b_z+c_z)$ trace steps with the factors treated as labels. Indeed $c_z$ includes both sweeps, $n+3$ units per common port and one per mask. No table is charged once per output.
+\note{See \code{LinearDual.lean} for \code{Trace.reverse} and \code{LinearJoin.lean} for \code{combinePair} and \code{payJoint}. The implementation reverses a trace by a weighted sum identity, so it requires neither a scalar inverse nor a field.}
+\newpage
+\topline{03 \quad LEGAL MULTIPLIERS}{Triangular factors by linear iteration}
+Let $\xi_a$ mark blocks of size $a$. Write $c_a=(-1)^{a-1}(a-1)!$ for $a\ge1$. For the cutoff $C$ of a class put $M_0=1$ and
+\[
+ M_t=\sum_{C<a\le t}\binom{t-1}{a-1}c_a\,\xi_a\,M_{t-a}
+       \qquad(1\le t\le 2n).
+\]
+In the marker ring extended by $u^{n+1}=0$, set $H_{ih}=M_{i+h}$ for $0\le i,h\le n$, $Q=uH$, and $S=I+Q$. The companion proves $S=LDL^\top$ with unit lower triangular $L$ and diagonal entries $D_j\equiv1\bmod u$. We need an action for each entry.
+
+\lead{Column lemma.} Fix $j$, put $z^{(0)}=0$, and update every row simultaneously by
+\[
+ z_i^{(t+1)}=Q_{ij}-\sum_{h<j}z_h^{(t)}Q_{ih}.
+\]
+Then $z=z^{(n+1)}$ satisfies the fixed point equation, and
+\[
+ D_j=1+z_j,\qquad L_{ij}=z_i\sum_{r=0}^n(1-D_j)^r\quad(i>j).
+\]
+
+\lead{Proof.} The difference $z^{(t+1)}-z^{(t)}$ is divisible by $u^t$ by induction, giving stabilization. Set $Y=S_{\bullet j}-\sum_{h<j}z_h S_{\bullet h}$. The recurrence gives
+\[
+ Y_i=\mathbf1_{i=j}+z_i-\mathbf1_{i<j}z_i .
+\]
+On the other hand, $Y=Lb$, with $b_k=D_k(L_{jk}-\sum_{h<j}z_hL_{hk})$. Since $Y_i=0$ for $i<j$, forward substitution gives $b_k=0$ for $k<j$. Triangularity gives $b_j=D_j$ and $b_k=0$ for $k>j$. Thus $Y_i=L_{ij}D_j$. The geometric sum is an inverse since $(1-D_j)^{n+1}=0$. \hfill$\square$
+
+\lead{Cost.} Run the update on $xz^{(t)}$ with inhomogeneous term $xQ_{ij}$. Reuse the vector at the preceding step. For moments, store all $xM_t$ and extend each earlier value by the indicated constants and marker. Pascal addition acts on a wire by a binomial coefficient. Repeated addition and signed multiplication by small integers act by $c_a$. These procedures have polynomial cost in $n$. No operation multiplies two unrestricted intermediate wires.
+
+For explicit costs take $N=2n$, $m=n+1$, $T=1+N(N+1)$ for a tag and $w=1+N^2(N(N+1)+T+1)$ for an entry of $Q$. An action by one iterate vector after $m$ rounds costs at most
+\[
+ Z=m^2\bigl(w+m(w+1)+1\bigr).
+\]
+Allow $Z+1+m(m(Z+2)+1)$ for a triangular or diagonal factor. Adding $T+1$ to this last expression gives the common allowance $W$ used below.
+
+\note{The fixed point and column identity are \code{stable} and \code{column} in \code{LinearLD.lean}. The action costs are proved in \code{relaxActs}, \code{factorActs} and \code{LinearMoment.lean}. All identities hold in the presence of zero divisors.}
+\newpage
+\topline{04 \quad SIZE BOUND}{Counting the entire program}
+\lead{From traces to edges.} For an ordinary block $B$, the input-dependent factor is $\sum_j\prod_{i\in B}X_{ij}$. Apply it to $x$ by starting each product from $x$ and adding. A deferred row uses one entry. Substitute the actions of page 3 wherever scalar labels are needed. Retain $u$ through degree $n$ and each active marker through its target exponent. A discarded monomial cannot contribute to any retained one, since all marker degrees are nonnegative. If $s=\lfloor\sqrt{2n}\rfloor$, at most $s$ sizes are active. With at most $D=(n+1)^{s+1}$ slots, an extension step costs at most $2D^2$ base steps by convolution. Every coordinate of a primitive multiplier is $0,1$ or an input entry.
+
+Write $W$ for the polynomial \code{labelCost} and $U=3W+1$. With $K_z=2D^2(a_z+b_z+c_z+\mathrm{setup}(n))$ the companion's allocation to a class, the resulting base trace takes at most $U\sum_zK_z$ steps, including addition of the outputs. A sum or difference is a vertex with unit or signed incoming edges. An input scaling uses one entry edge. A fresh copy of the first parent prevents parallel edges. For $t$ trace steps we charge $2t$ vertices, two edge slots per vertex, source, sink and a final unit edge, hence at most $6t+3$.
+
+\lead{Keeping the original slack.} Put $k=\lfloor\log_2(n+1)\rfloor$, $g=\max(2,k)$ and
+\[
+\begin{aligned}
+ d&=2s+(g+1)^{85}+g+96,\qquad p=2(s+1)+100,\\
+ P&=(n+1)^p,\quad b=(k+1)(d+p),\quad F=\lfloor2^{\rhoo n}\rfloor .
+\end{aligned}
+\]
+For the certified plans the original per-class bound gives $K_z\le PF$. Here the original allowance $(n+1)^8$ covers $\mathrm{setup}(n)$. The class labels are injective into $d$ digits in radix $n+1$. Thus $\max(1,|\cls|)P\le 2^b$. The additional cost satisfies $6U+3\le P$ for $n\ge2$. Consequently, eventually,
+\[
+ |V|+|E|\le (6U+3)\max(1,|\cls|)PF
+   \le 2^{\rhoo n+2b}.
+\]
+Here $b=o(n)$. Eventually $5\cdot10^{11}b\le n$, giving exponent $0.944524933254$. The strict decimal comparison uses the intermediate exponent $298587/316124$ and the exact integer inequality
+\[
+ 2^{298587}\,10^{2845116}<1924555043^{316124}.
+\]
+Choose the program first on entries freely generating an iterated polynomial ring over $\mathbb Z$, then specialize. For the finitely many remaining sizes use the permutation expansion. This fixes one program per dimension. \hfill$\square$
+The integer comparison is checked by kernel reduction. This is distinct from the native verification of the table certificate.
+
+\note{See \code{LinearEnd}, \code{BranchList}, \code{BranchPaths}, \code{BranchPrice}, \code{BranchRate}, \code{BranchCap} and \code{BranchFamily}. The proof bounds size as a function of $n$ and makes no assumption on the bit cost of ring elements.}
+\newpage
+\topline{05 \quad CONSEQUENCES AND SCOPE}{A projection of the determinant}
+\lead{Construction.} Maintain a matrix $M$ with a distinguished row $o$. Represent a wire $x$ by a row $v$ of zeros and ones with $x=\det M[o\gets v]$. The initial one-by-one matrix represents zero and one. Given a row $u$ of permitted symbols, extend by
+\[
+ N=\begin{pmatrix}1&u\\0&M\end{pmatrix}.
+\]
+Keep the old distinguished row, shifted by one. Every old read survives by padding its row on the left with zero. Reading the new first coordinate vector gives $-\det M[o\gets u]$, by row linearity and vanishing for two equal rows.
+
+Suppose $v,w$ represent $x,y$. First extend by $u=v$, so the fresh coordinate reads $-x$. Now extend by $(r,sw)$, where $r$ is an input or one and $s\in\{0,1,-1\}$. The new coordinate reads $rx-sy$. Take $(r,s)=(1,-1),(1,1),(X_{ij},0)$ respectively for addition, subtraction and input scaling. Thus all entries belong to the promised alphabet, including when a wire is doubled. After $t$ steps the output row substitution gives dimension $1+2t$. Choosing symbols over freely assignable entries and then specializing gives $T_n$. This is the direct argument in \code{DetFrame} and \code{DetFamily}. The bound concerns matrix dimension.
+
+\lead{Generating the wiring.} The Lean theorems quantify over fixed families. The following construction argument is separate. Use the enumeration and minimum-peak order search on page 8 of the companion. Every table wire has a combinatorial address. Generate the right computation in reverse topological order, using addresses to accumulate requests. Give each port its own address even when different ports evaluate to equal polynomials. This avoids polynomial identity tests. Sort requests by destination, or use a dictionary of pending sums. Generate each multiplier by the recurrences on page 3 and each coefficient transition by its exponent indices. No ring values need to be read.
+
+With the companion's enumeration bound, the generation work is polynomial per emitted operation or candidate transition, including the bit costs of indices and sorting. The retained coordinates form a box of $D$ slots, so even iterating over all pairs costs at most $D^2=2^{o(n)}$ per extension operation. The extra factors are polynomial or $2^{o(n)}$, giving a written construction bound of $2^{\rhoo n+o(n)}$ for the ABP. A formal running-time proof of this generator remains separate from the checked size theorem.
+
+\lead{Related work.} Curticapean [1, Theorem 1.1 and Definition 2.2] gives a uniform ABP construction and counts vertices plus edges. The theorem here uses that size convention. The model comparison is about size. The ABP--determinant connection is classical [2]. The companion gives further related work.
+\note{[1] R. Curticapean, \emph{Get Permanent Results Faster by Counting Stars}, \href{https://arxiv.org/abs/2611.03636}{arXiv:2611.03636}. \quad [2] A. Chatterjee, M. Kumar and B. L. Volk, \emph{Determinants vs.\ Algebraic Branching Programs}, \href{https://arxiv.org/abs/2308.04599}{arXiv:2308.04599}. \par
+Verification uses one native Boolean reduction for the companion's finite certificate. An independent integer checker is included. No priority claim is made.}
+\end{document}
