@@ -4,13 +4,15 @@
 
 This repository contains a Lean 4 proof and a separate Python checker for an arithmetic circuit upper bound for the permanent. The research and formalization were developed with assistance from OpenAI models.
 
-[Read the mathematical argument](proof/Permanent_Circuit.pdf) · [Final Lean theorem](proof/Family.lean) · [Reproduction instructions](proof/README.md#fresh-setup-without-the-earlier-project)
+[Read the revised manuscript (PDF)](proof/Permanent_Circuit.pdf) · [LaTeX source](proof/Permanent_Circuit.tex) · [Final Lean theorem](proof/Family.lean) · [Reproduction instructions](proof/README.md#fresh-setup-without-the-earlier-project)
 
 ## Result
 
 For each dimension $n$, a single division-free circuit computes the permanent of every $n$ by $n$ matrix over every commutative ring with identity. For sufficiently large $n$, its size is at most $1.924555044^n$, which gives an $O(1.92456^n)$ bound. Size counts binary additions, subtractions and multiplications. The circuit may reuse wires. Only matrix entries and the constants zero and one are free inputs.
 
-The formal theorem concerns circuit size. Page 8 gives a separate written argument about the time to generate the wiring. The formalization makes no claim about bit complexity, practical speedups, or priority.
+**Scope of the bound.** The formal theorem establishes circuit size. Correctness holds for every dimension. One width estimate in the current proof requires $n > 2^{10^{138}}$, so the size bound gives no practical crossover point. Page 8 gives a separate written argument for the time to generate the wiring. Lean does not verify that time bound.
+
+Appendix C compares the circuit model with prior work on algebraic branching programs and explains the dimension requirement. The revised manuscript leaves the Lean theorem and numerical certificate unchanged.
 
 ## How to review the proof
 

@@ -6,7 +6,7 @@
 \usepackage[letterpaper,left=.94in,right=.94in,top=.86in,bottom=.9in,footskip=.41in]{geometry}
 \usepackage{xcolor,fancyhdr,microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A two-table circuit for the permanent},pdfsubject={Computer-assisted proof draft for independent review}}
+\hypersetup{pdfauthor={David Schechter},pdftitle={A two-table circuit for the permanent},pdfsubject={Computer-assisted proof draft for independent review}}
 \definecolor{ink}{HTML}{25231F}
 \definecolor{rust}{HTML}{98482D}
 \definecolor{quiet}{HTML}{655E55}
@@ -31,15 +31,17 @@
 \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
 \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
 \topline{01 \quad STATEMENT AND MODEL}{A two-table circuit for the permanent}
+{\small\color{quiet}David Schechter \enspace / \enspace MIT \hfill Research draft for discussion\par}
+
 \lead{Theorem.} For every sufficiently large $n$, a division-free arithmetic circuit of size at most
 \[
                  \left(\frac{1924555044}{10^9}\right)^n
 \]
 computes the permanent of an $n\times n$ matrix over every commutative ring with identity. One circuit works for all rings and inputs of that size. The circuit family uses $O(1.92456^n)$ ring operations.
 
-\lead{Model.} A gate takes two earlier wires and applies $+$, $-$ or $\times$. The only free inputs are $0$, $1$ and matrix entries. Wires can be reused. Size counts gates. The proof gives an eventual size bound and no practical crossover point. It makes no assumption on the cost of encoding ring elements.
+\lead{Model and scale.} Each binary $+$, $-$ or $\times$ gate costs one. The inputs are $0$, $1$ and matrix entries. Wires can be reused. One width estimate requires $n>2^{10^{138}}$ (Appendix C). The bound is asymptotic and gives no practical crossover.
 
-\lead{Proof structure.} Group the partition expansion below into classes and evaluate each class using two tables. Pages 2--3 prove that the resulting sum is the permanent. Page 4 bounds the total charge using a finite certificate. Pages 5--6 pay for the tables, joins and coefficient arithmetic. Page 7 converts this computation into one circuit independent of the input and ring, completing the Lean theorem. Page 8 gives a separate argument for generating the wiring.
+\lead{Proof structure.} Pages 2--3 regroup the partition sum below into classes. Page 4 bounds the cost using a finite certificate. Pages 5--6 account for the two tables, joins and coefficient arithmetic. Page 7 gives the circuit independent of the input and ring. Page 8 treats the time to generate its wiring separately.
 
 \lead{Starting identity.} For $d\ge1$ set $c_d=(-1)^{d-1}(d-1)!$ and let $[n]=\{1,\ldots,n\}$. For each nonempty row set $B$ define
 \[
@@ -51,10 +53,11 @@ Then, with the sum over unordered set partitions of $[n]$,
 \]
 Expand the column sums and fix a map $f$ from rows to columns. Each block must lie in one fiber of $f$. In a fiber of size $d$ the sum over partitions of the products of $c_{|B|}$ is the signed sum over all permutations of those $d$ elements. Indeed a cycle on $a$ specified elements has $(a-1)!$ orders and sign $(-1)^{a-1}$. For $d\ge2$, multiplication by a fixed transposition pairs opposite signs. Empty and singleton fibers give one. Only bijections survive. This is an integer identity, hence valid also in positive characteristic and with zero divisors.
 
-\lead{What makes the bound possible.} A fixed cutoff can be expensive for some block sizes. Instead, choose the cutoff from the block counts, then choose a group order separately for each class. This uses the freedom to evaluate different parts of a sum in different ways.
+\lead{Relation to prior work.} The starting point is Curticapean's use of the Binet--Minc identity. Here the profile determines a cutoff, each class gets its own group order, and a triangular transform joins two tables. Yao, Wang and Liu give exponent $0.988737$ for algebraic branching programs. This draft gives an exponent below $0.944525$ for general circuits. Appendix C compares the models and gives references.
 
-\lead{Formal statement.} In \code{Permanent.Gates.permanentFamily}, one family computes the defining permutation sum for every $n$. Lean checks both the exact eventual inequality above and the rounded asymptotic bound. The proof uses a numerical certificate with 326 rules, verified by native evaluation.
-\note{Research draft for independent review. The proof uses Lean 4.19.0 with Mathlib and \code{Lean.ofReduceBool}. The accompanying archive contains the formal sources, certificate and replay instructions. No claim of priority is made.}
+\lead{Formal statement.} The Lean theorem \code{Permanent.Gates.permanentFamily} gives correctness for every $n$ and the displayed size bound for all sufficiently large $n$. The time to generate the wiring is outside the formal theorem.
+
+\note{Developed with assistance from OpenAI models. The Lean 4.19.0 proof uses Mathlib and \code{Lean.ofReduceBool}. The Lean sources, numerical certificate and separate Python checker are available on request. No claim of priority is made.}
 \newpage
 \topline{02 \quad THE CHECKED OUTPUT}{From an ordered plan to a partition sum}
 For a partition $\pi$, let $b_a$ be its number of size-$a$ blocks. The selector sees the size of each row's block, pooled at 86. It chooses one rule per profile, by \code{Certified.profileOnly}. The rule specifies a cutoff $C\le85$, a tier threshold $k<C$ and a split. Call a block ordinary if its size is at most $C$. Set $q=\sum_{a>C}b_a$.
@@ -102,7 +105,7 @@ Write $s_n=\lfloor\sqrt{2n}\rfloor$, $D_n=(n+1)^{s_n+1}$, and let $a_z,b_z,c_z$ 
 \]
 One selection and one family of ordered plans work for all matrix inputs. The theorem \code{Search.searchedBudget} also covers every order minimizing the peak in the search on page 8. Appendices A and B explain how prices and a single group order control all the intermediate tables.
 
-\lead{Concrete certificate.} There are 326 rules with 35,865 intervals and 86 size coordinates. The new witness contains signed caps $U_{ia}$, positive row scales $m_i$ and nonnegative weights $w_i$. At an endpoint $e$, a positive multiplier $\beta_e$ and nonnegative earlier-row weights $\lambda_{ej}$ certify, coordinatewise,
+\lead{Concrete certificate.} There are 326 rules with 35,865 intervals and 86 size coordinates. The witness contains signed caps $U_{ia}$, positive row scales $m_i$ and nonnegative weights $w_i$. At an endpoint $e$, a positive multiplier $\beta_e$ and nonnegative earlier-row weights $\lambda_{ej}$ certify, coordinatewise,
 \[
  \beta_e\,10^{18}\bigl(\widehat F_{iea}-0.944524933\bigr)
     +\sum_{j<i}\lambda_{ej}U_{ja}\ \le\ m_iU_{ia},
@@ -110,7 +113,7 @@ One selection and one family of ordered plans work for all matrix inputs. The th
 \]
 Here $\widehat F$ uses rational upper bounds on logarithms and the tangent fee envelope. \code{WitnessReal} and \code{WitnessFee} prove the upper estimates. \code{WitnessCover} and \code{WitnessSpan} handle all required grid positions, including the omitted initial pass when the first tier is empty. A single interpolation parameter works for all sizes.
 
-For a nonempty profile, sum the caps over its rows, counting size $a\ge86$ at 86. Choose the first negative sum. All predecessor sums are nonnegative, so summing the displayed endpoint inequality gives strict negativity of the fee excess at both endpoints. The chord inequality extends the estimate to the required positions. This is the direct route through \code{WitnessRules} and \code{CertifiedPlan}. It uses newly rounded caps, so a near-tie can select a different rule from earlier drafts.
+For a nonempty profile, sum the caps over its rows, counting size $a\ge86$ at 86. Choose the first negative sum. All predecessor sums are nonnegative, so summing the displayed endpoint inequality gives strict negativity of the fee excess at both endpoints. The chord inequality extends the estimate to the required positions. This is the direct route through \code{WitnessRules} and \code{CertifiedPlan}. The selector and the fee estimates use the same rounded caps.
 
 \lead{From positions to total work.} The prefix and ordering lemmas supply one good group order per realized class. In detail, \code{prefixPeak} and \code{allPrefixes} bound the number of keys at every prefix by $2^{0.94452493325n}$, before the last label is attached. The keys consist of group-compatible masks and column-load vectors of bounded mass and support. Each task consumes a priced prefix. The count of labels, operations per key and class codes is absorbed in the slack between $0.944524933$ and $0.944524934$. The checked comparison $2^{0.944524934}<1.924555044$ then gives (3).
 \note{Trust boundary. \code{Permanent.Exact.numeric} uses \code{native\_decide}, which introduces \code{Lean.ofReduceBool}. The proof also uses \code{propext}, \code{Classical.choice} and \code{Quot.sound}. A separate Python checker evaluates the same integer inequalities from the data file.}
@@ -241,4 +244,43 @@ Each of the five counts for the two mask regions, their marked rows and the defe
 This gives the prefix exponent on page 4. Searching all group orders can only improve the peak.
 
 \note{See \code{simultaneousCuts}, \code{RankPeak.fixedWidth}, \code{visitFrame} and \code{allPrefixes}. The very large sufficient group counts in this argument explain why the result does not predict useful performance at small dimensions.}
+\newpage
+\topline{C \quad SCOPE AND REFERENCES}{What the exponent measures}
+\lead{Comparison.} We compare upper bounds of the form $2^{\alpha n+o(n)}$. Polynomial factors contribute $o(n)$ in the exponent. Ryser's inclusion--exclusion algorithm [1] gives the baseline $\alpha=1$. The approach here uses the partition formula [2] and builds on the treatment of small and deferred blocks in [4]. For a related bounded-block dynamic program see [3].
+
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\textbf{Source} & \textbf{Exponent bound} & \textbf{Object counted}\\
+\hline
+Curticapean [4], Thm.\ 1.1 & $\log_2(2-10^{-40})$ & Ring operations and ABP size\\
+Yao, Wang and Liu [5] & $0.988737$ & ABP size\\
+This draft, page 7 & $\log_2(1.924555044)<0.944525$ & Arithmetic gates\\
+\hline
+\end{tabular*}
+\endgroup
+
+An algebraic branching program (ABP) sums products of edge labels along paths. A circuit may multiply two previously computed values. The join on page 5 uses this freedom. The smaller circuit exponent leaves open whether an ABP achieves the same bound. Curticapean also prints a Lean theorem with exponent $0.999994$ for ABPs on integer inputs. The first row quotes his general-ring Theorem 1.1.
+
+\lead{Why the current proof needs large dimensions.} With $M=10^{18}$ and $K=\max(2,\lfloor\log_2(n+1)\rfloor)$, the lemma \code{RankPeak.fixedWidth} in Appendix B requires
+\[
+      10^{54}K\le n,\qquad
+      10^{120}M\,(\lfloor n/K\rfloor+1)\le n .
+\]
+Since $n<K(\lfloor n/K\rfloor+1)$, the second inequality forces $K>10^{138}$. Hence $n+1\ge 2^{10^{138}+1}$. This is a necessary condition for that step of the proof. It gives neither a sufficient threshold for the entire argument nor a lower bound on circuit size. The construction on page 7 retains correctness in all smaller dimensions.
+
+\lead{Verification.} The dependency audit locates the proof's single use of \code{Lean.ofReduceBool} in \code{Permanent.Exact.numeric}. The separate Python calculation checks the integer inequalities independently of Lean's native evaluation. Both checks concern the same numerical witness.
+
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\parskip}{3pt}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.6em\hangafter=1\makebox[1.6em][l]{[#1]}#2\par}
+\lead{References}
+\entry{1}{H. J. Ryser. \href{https://doi.org/10.5948/UPO9781614440147}{\emph{Combinatorial Mathematics}}. Carus Mathematical Monographs 14, 1963.}
+\entry{2}{H. Minc. \href{https://doi.org/10.1017/S0013091500027760}{\emph{Evaluation of Permanents}}. Proceedings of the Edinburgh Mathematical Society 22(1), 27--32, 1979.}
+\entry{3}{M. Koivisto. \href{https://doi.org/10.1007/978-3-642-11269-0_21}{\emph{Partitioning into Sets of Bounded Cardinality}}. IWPEC 2009, pp.\ 258--263.}
+\entry{4}{R. Curticapean. \emph{Get Permanent Results Faster by Counting Stars}. \href{https://arxiv.org/abs/2611.03636}{\textcolor{rust}{arXiv:2611.03636}}, 2026. See Theorems 1.1 and 2.1 and the displayed \code{main\_abp} statement.}
+\entry{5}{Z. Yao, Z. Wang and S. Liu. \emph{A Three-Block Algorithm for Computing the Permanent over Commutative Rings}. \href{https://github.com/zeph1912/algorithm_permanent_ring/blob/4f8efb8406ee7199f86a9122684543ccc1babb0d/proof/lean/Permanent/MainTheorem.lean}{\textcolor{rust}{Companion repository}}, 2026, commit \code{4f8efb8}, theorem \code{explicit\_abp}.}
+\endgroup
 \end{document}
