@@ -1,0 +1,8 @@
+# Preserve exact bytes for both input manifests.
+** -text
+*.pdf binary
+*.xz binary
+**/anchors.txt -diff
+**/batches.txt -diff
+**/previous.txt -diff
+**/schedule.csv -diff

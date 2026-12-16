@@ -1,0 +1,24 @@
+C 2 A,L,B,T in 1/20000 units 3388 177684 3577 97252
+C 4 A,L,B,T in 1/20000 units 3534 79278 2165 132696
+C 5 A,L,B,T in 1/20000 units 5680 47590 952 188648
+C 10 A,L,B,T in 1/20000 units 7596 35718 452 236662
+C 16 A,L,B,T in 1/20000 units 9894 25932 85 338664
+size infinity slack in millionths rounded down 568
+size 1 slack in millionths rounded down 695136
+size 2 slack in millionths rounded down 567
+size 3 slack in millionths rounded down 565
+size 4 slack in millionths rounded down 6431
+size 5 slack in millionths rounded down 567
+size 6 slack in millionths rounded down 567
+size 7 slack in millionths rounded down 3971
+size 8 slack in millionths rounded down 567
+size 9 slack in millionths rounded down 1307
+size 10 slack in millionths rounded down 1064
+size 11 slack in millionths rounded down 567
+size 12 slack in millionths rounded down 1563
+size 13 slack in millionths rounded down 2030
+size 14 slack in millionths rounded down 701
+size 15 slack in millionths rounded down 741
+size 16 slack in millionths rounded down 568
+size 17 slack in millionths rounded down 563
+PASS all 18 rows including infinity. Mask rate 0.8949 < E < 0.895 and 2^E < 1.8595

@@ -1,0 +1,208 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,charter,helvet,courier,microtype,booktabs,array}
+\usepackage[margin=.95in,top=.88in,bottom=.95in,footskip=.44in]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A modular bound for the permanent},pdfauthor={Research notes for David Schechter}}
+\definecolor{ink}{HTML}{222622}\definecolor{pine}{HTML}{146357}\definecolor{muted}{HTML}{5C645E}\definecolor{hair}{HTML}{C2D2CC}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Permanent over rings \enspace / \enspace Research notes for David Schechter}
+\fancyfoot[R]{\sffamily\small\color{muted}15 December 2026 \enspace / \enspace \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\titlebar}[2]{{\color{pine}\sffamily\small\bfseries #1}\par\vspace{1pt}{\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}{\color{hair}\hrule}\vspace{6pt}}
+\newcommand{\lead}[1]{\textbf{\color{pine}#1}}
+\newcommand{\aside}[1]{\par\vfill{\color{hair}\hrule}\vspace{6pt}{\small\color{muted}#1\par}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bb}{\mathcal{B}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\bet}{1.919353}
+\newcommand{\D}{0.940620000}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\capn}{\mathcal{N}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\HH}{\mathcal H}
+\linespread{1.047}\begin{document}\color{ink}
+\titlebar{01\quad ALGEBRAIC COMPLEXITY \quad / \quad RESEARCH DRAFT}{A modular bound for the permanent}
+\lead{Proposed theorem.} For each $n\ge1$, put
+\[
+ M_n=2^{\lceil 0.32n\rceil}\,3^{\lceil 0.14n\rceil}\,
+     5^{\lceil 0.043n\rceil}\,7^{\lceil 0.0096n\rceil}.
+\]
+There is one division-free algebraic branching program $P_n$, fixed before the ring and the entries, with labels $1,-1$ and input entries and with
+\[
+       \boxed{\quad |V|+|E|\le 2^{0.910680n+o(n)}=O(1.87994^n).\quad}
+\]
+Over the integer polynomial ring it satisfies
+\[
+          \per_n-P_n\in M_n\,\mathbb Z[A_{11},\ldots,A_{nn}].
+\]
+Thus it computes the permanent exactly over every commutative ring with identity in which $M_n\cdot1=0$. This includes $\mathbb Z/M_n\mathbb Z$ and each of the four displayed prime-power quotients. Circuit size and determinant dimension have the same asymptotic upper bound.
+
+\lead{Idea.} Expand by set partitions of the rows. Large blocks can create many intermediate row subsets. They also contribute factorial factors. If the product of those factors is divisible by $M_n$, omit the profile. For each remaining profile at least one prime has a small valuation. That one constraint controls the number of subsets at every stage.
+
+\lead{Scope.} No assumption about tensor prices, fast matrix multiplication or a fast three-table contraction is used. The output over the integers can differ from the permanent by a nonzero multiple of $M_n$. Even a $0$--$1$ matrix can have permanent $n!$, whereas $M_n$ grows only exponentially. The congruence alone gives no algorithm at this rate for the general integer problem.
+
+\lead{A useful consequence.} If the entries are integers and $|\per A|<M_n/2$ is promised, centered reduction recovers the exact integer. This is a promise about the answer. The program itself gives a bound on algebraic size. Bit costs and practical crossover sizes are separate questions.
+
+\lead{Unrestricted rings.} A separate argument on pages 6--8 puts every profile supported on two consecutive block sizes below $1.88^n$, including the difficult pair eight and nine. This covers a subset of the terms in the expansion. A general profile may use several widely separated sizes.
+
+\aside{Written proof for independent review, developed with AI assistance. Pages 2--5 prove the proposed modular result. Pages 6--8 give estimates without a restriction on the ring. The numerical certificates have two checks. The full construction has not been formalized in Lean. No priority claim is made.}
+\newpage
+\titlebar{02\quad EXPANSION AND STATES}{Which terms have to be kept?}
+Let $h_a=(-1)^{a-1}(a-1)!$. For a nonempty row set $B$, let
+\[
+ w(B)=h_{|B|}\sum_{j=1}^n\prod_{i\in B}A_{ij}.
+ \qquad\text{Then}\qquad
+ \per A=\sum_{\pi}\prod_{B\in\pi}w(B),
+\]
+where $\pi$ runs through set partitions of all rows. Expand the column choices and fix the resulting function from rows to columns. Within each fiber, summing products of $h_a$ gives the signed sum over permutations, grouped by cycles. A transposition cancels the sum on any fiber of size at least two. Exactly the bijections survive.
+
+\lead{Selection.} A profile gives the numbers $b_a$ of blocks of each size, with $\sum ab_a=n$. There are at most $\sqrt{2n}$ distinct sizes present, so all profiles together cost $2^{o(n)}$ to enumerate. For $p\in\{2,3,5,7\}$ put $v_p(a)=\nu_p((a-1)!)$. Retain a profile if at least one of the four inequalities holds,
+\[
+ \sum_a b_a v_p(a)<\delta_p n,\qquad
+ (\delta_2,\delta_3,\delta_5,\delta_7)=(0.32,0.14,0.043,0.0096).
+\]
+Use it once, even if several hold. Otherwise every term has the required divisibility, since the sums are integers and the prime powers are coprime. This proves the congruence once the retained profiles are evaluated exactly.
+
+\lead{Objects.} Put $K=\max(7,\lfloor\sqrt{\log_2(n+1)}\rfloor)$. Take blocks through size $K$ whole, with weight $w(B)$. Replace each larger block temporarily by individual rows, each choosing a column $j$ with weight $A_{ij}$. These deferred rows form a distinct kind of singleton. A complete object family partitions all rows.
+
+\lead{States.} Process candidates in the order defined on page 3, with a skip and all allowed take choices. A take marks the rows, requiring them previously unmarked. Record the subset of marked rows, ordinary block counts, deferred column loads and the additional counters on page 3. Cap ordinary counts at the profile and require equality at the end. Accept only full row coverage.
+
+At most $Q=\sum_{a>K}b_a\le n/(K+1)$ deferred columns can be nonempty in a contribution. Discard states with more, since loads only grow. There are at most $\sum_{j\le Q}\binom nj^2=2^{o(n)}$ possible load vectors, by choosing the $j$ columns and a positive composition of total at most $n$. Page 4 gives the terminal multiplier restoring the deferred blocks.
+\newpage
+\titlebar{03\quad DETERMINISTIC ORDER}{Charging every family exactly once}
+All unmarked logarithms are binary. We need an order with typical counts for a family that is unknown during the scan. Guess a short description, choose the order deterministically from it and test every guess additively. The following argument is for sufficiently large $n$.
+
+\lead{Grouping.} Take a prime $P$ between $\lceil\log^6 n\rceil$ and twice that number. Write each row index $0,\ldots,n-1$ in base $P$ and read the digits as polynomial coefficients over $\mathbb F_P$, low digit first. At an evaluation point group rows with equal values. Varying the low digit gives group size at most $\lceil n/P\rceil$. Every pair collides at most $d=\lfloor\log_P(n-1)\rfloor$ times by the root bound.
+
+For each evaluation point guess the total size of objects with any repeated group. Choose the first minimizing point. The minimum is at most $n\binom K2 d/P=o(n)$ by summing over pairs within objects. Reject a larger minimum. At the chosen point guess the object counts by words of group labels in increasing row order, distinguishing deferred singletons. Check consistency with the group sizes, profile and selected collision count. All guesses, and all partial counts to check them, have $(n+1)^{P^{O(K)}}=2^{o(n)}$ possibilities.
+
+\lead{Bins.} Give the $P$ groups independent uniform labels in $m=\lceil\log n\rceil$ bins. The owner bin of an object is its earliest bin. At every bin boundary track the size of the suffix and the number of suffix rows whose object meets the prefix. These statistics are determined by the guessed words. For suffix fraction $u$ the expectations under independent row labels are $nu$ and
+\[
+ n\mu(u)=\sum_a ab_a(u-u^{k_a}),\qquad
+ k_a=\begin{cases}a&a\le K,\\1&a>K.\end{cases}
+\]
+Indeed a row must be in the suffix and its whole object must not lie there. Group labels change the means by at most the repeated-group mass. Changing one group label affects at most $K\lceil n/P\rceil$ rows counting entire objects. Revealing labels successively bounds the variance by $P K^2\lceil n/P\rceil^2$ via orthogonal martingale differences. Chebyshev and a union bound over $2(m+1)$ statistics give failure probability $O(K^2m^3/P)=o(1)$ at tolerance $n/m$ from group means.
+
+\lead{Enforcement.} Enumerate the $m^P=2^{o(n)}$ labelings and use the first passing one. Reject if none exists. Scan by owner bin with a fixed order inside each bin. Each take increments its word count and its collision contributions for all points. Check all totals at the end. Every complete family fixes exactly one true guess and order. At each boundary enforce the prefix full and the suffix count prescribed by the words. Every true family passes. Even false guesses have the required bounds on counts.
+\newpage
+\titlebar{04\quad WIDTH AND TOTAL SIZE}{From the suffix count to a graph}
+At a bin boundary with suffix fraction $u$, the only free row positions form a suffix of size $nu+o(n)$ with $n\mu(u)+o(n)$ marked. For $0<z\le1/2$ put $J=-\log(1-z)$ and $L=\log((1-z)/z)$. The log of the number of masks is at most
+\[
+ n\big(uJ+\mu(u)L\big)+o(n),
+\]
+by taking one term of $(z+(1-z))^N$ on the $N$ suffix rows. We use only a fixed finite set of $z$ values. Alternatively the rate is at most $u$. Because the suffix size has exact group mean $nu$ and tolerance $n/m$, each bin has at most $3n/m$ rows. Successful takes in that bin consume distinct owner rows in it, adding at most $3Kn/m=o(n)$ marks. The extra factor is at most $\sum_{j\le 3Kn/m}\binom nj=2^{o(n)}$. This controls every intermediate layer, including paths that will be rejected.
+
+\lead{Terminal multiplier.} For a column with $t$ deferred rows, take
+\[
+ B_0=1,\qquad B_t=\sum_{\substack{K<a\le t\\ b_a>0}}
+     \binom{t-1}{a-1} h_a z_a B_{t-a}.
+\]
+This chooses the block of a distinguished row. For load vector $x$ use the coefficient of $\prod_{a>K}z_a^{b_a}$ in $\prod_{j=1}^n B_{x_j}$. The marker array has at most $(n+1)^{\sqrt{2n}}$ entries after truncation. The resulting integer has absolute value at most $n!$ by the cycle interpretation. Each assignment and compatible partition is restored once. The indices alone determine these integers.
+
+\lead{Branching program.} Use one vertex per state per layer and sum weights along paths by the usual sum of products. There are at most $n^{O(K)}=2^{o(n)}$ candidate layers and $n+1$ choices per state. Each transition label is realized by paths for entries, integer constants, sums or products of entries in a block. Binary doubling and addition use polynomially many edges for any needed integer. Use separate internal vertices. Summing over profiles and guesses still costs a factor $2^{o(n)}$. Finite initial dimensions may use direct expansion. Page 5 bounds the mask rate, completing the graph size estimate.
+
+\lead{Circuit and determinant.} Propagating path sums costs linear circuit size. For a determinant, replace each edge of weight $w$ by private consecutive edges of weights $-w,-1$. Their product is $w$. Let $B$ be this graph's strictly upper triangular adjacency matrix in topological order with source $s$ and sink $t$. The matrix
+\[
+ \begin{pmatrix}I-B&e_t\\-e_s^\top&0\end{pmatrix}
+\]
+has determinant $e_s^\top(I-B)^{-1}e_t$ by the Schur complement and $\det(I-B)=1$. The inverse is a finite geometric sum. Only $0,\pm1$ and entries occur in the displayed matrix.
+\newpage
+\titlebar{05\quad THE PRIME-POWER ESTIMATE}{Bounding the loss per factorial factor}
+Fix a witnessing prime $p$ for a retained profile. For $0\le u\le1$ define
+\[
+ W_p(u)=\sup_{a>p}\frac{a}{v_p(a)}(u^p-u^a).
+\]
+The denominator is positive. For $a\le p$, $u^{k_a}\ge u^p$. For $a>p$, $u^{k_a}\ge u^a$. Applying the definition termwise and the valuation budget gives
+\[
+ \mu(u)=u-u^p+\frac1n\sum_a ab_a(u^p-u^{k_a})
+       \le u-u^p+\delta_p W_p(u).
+\]
+No assumptions about how the large blocks distribute among columns are needed.
+
+\lead{Reducing the supremum to finitely many terms.} For $a\ge B=1024$ and $j_0=\lfloor\log_p B\rfloor$, counting multiples of each prime power gives
+\[
+ \frac{v_p(a)}a\ge\sum_{j=1}^{j_0}p^{-j}-\frac{j_0}B .
+\]
+Use the reciprocal $r_\infty$ of this positive bound and the term $r_\infty u^p$ for the tail. For $p<a<B$ use the exact $r_a=a/v_p(a)$. Discard a term dominated by a later one with no smaller ratio. This is valid because $u^p-u^a$ increases with $a$.
+
+\lead{Certificate.} Below $932/1024$ use the trivial mask rate $u$. For each remaining interval of length $1/1024$, select a rational $z$ as in \code{profiles.py}. For each surviving term put $v=\delta_p r_a$. Upper bound the marked fraction by
+\[
+ u-(1-v)u^p-vu^a,\qquad u^\infty:=0,
+\]
+taking the maximum across terms. Use midpoint tangents for powers with negative coefficients and a secant for a positive coefficient. The resulting expression is affine. Check both endpoints after rounding $J,L$ upward by rational log bounds. The choices of $z$ are only hints. Every inequality is checked exactly. A second check uses $B=2048$, direct intervals of length $2^{-17}$ and integer powers.
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Prime & $\delta_p$ & First upper bound & Second upper bound\\\midrule
+2 & 0.3200 & 0.910260363 & 0.910268321\\
+3 & 0.1400 & 0.909901985 & 0.909917679\\
+5 & 0.0430 & 0.910392309 & 0.910400693\\
+7 & 0.0096 & 0.910667256 & 0.910679945\\\bottomrule
+\end{tabular}\end{center}
+The table reports upper bounds on the explicitly checked intervals. Use the trivial bound below each grid. Both checks imply rate at most $0.910680$. Since $2^{0.910680}<1.87994$, all subexponential overhead fits for sufficiently large $n$.
+\newpage
+\titlebar{06\quad WITHOUT A CHARACTERISTIC RESTRICTION}{Which profiles remain difficult?}
+For any commutative ring with identity we can sum the contributions of profiles meeting either of the following tests at cost $O(1.879992^n)$ ring operations. Assign each profile to its first successful test. The tests do not cover every profile.
+
+\lead{1. Small row-weighted mean.} Suppose $\sum_a a^2b_a/n\le b=7.925$. By convexity of $x\mapsto u^x$ and $k_a\le a$, page 3 gives $\mu(u)\le u-u^b$. In the mask estimate take $z=5/11$. With $A=\log(11/5)$ and $L=\log(6/5)$ the rate is at most
+\[
+ \max_{u\ge0}(Au-Lu^b)= A(1-1/b)\left(\frac{A}{bL}\right)^{1/(b-1)}
+  < 0.910726.
+\]
+The same bound at $u=0$ follows directly. This covers all profiles with block sizes through seven, including mixtures.
+
+\lead{2. Few nonsingleton blocks.} Suppose $Q=\sum_{a\ge2}b_a\le qn$ with $q=0.11648$. Set the cutoff to one. Split the rows into two fixed halves. Each row is an ordinary singleton or is assigned a deferred column. Record the number of ordinary singletons and the load vector. Each side has at most $\sum_{j\le Q}\binom nj\binom{\lceil n/2\rceil}j$ loads by positive compositions. Its rate is at most $H(q)+H(2q)/2<0.910726$, where $H$ is binary entropy.
+
+To join without enumerating pairs, use page 4's moments with cutoff one, extending through $2n$. Work modulo $t^{n+1}$ and truncate markers at their targets. The matrix $S_{ij}=\mathbf1_{i=j}+t B_{i+j}$ for $0\le i,j\le n$ has a symmetric elimination $S=LDL^\top$ with unit lower triangular $L$. Every pivot is one modulo $t$, with a finite geometric inverse. Apply $L^\top$ to both arrays along each column coordinate. Indices only decrease, so the load domain is closed under these operations. Pair equal indices with the diagonal factors, matching singleton totals. Extract $[t^n]$ to select all $n$ moments, then the required marker coefficient. The cost per load is $2^{o(n)}$. In particular all profiles with every block of size at least nine pass.
+
+\lead{A concrete gap.} Equal blocks of size eight give mean $8$ and $Q/n=1/8$. Neither test succeeds. Pages 7--8 resolve this case with a different column count.
+
+\aside{For prior work on integer inputs see A. Bj\"orklund, T. Husfeldt and I. Lyckberg, \emph{Computing the permanent modulo a prime power}, Information Processing Letters 125 (2017), 20--25. The counting approach builds on the Binet--Minc expansion, R. Curticapean's \emph{Get Permanent Results Faster by Counting Stars} and this project's earlier row-order drafts. Reproduction and Lean scope are detailed in the archive.}
+\newpage
+\titlebar{07\quad A DIFFERENT COLUMN COUNT}{Using residues at a moving cut}
+For a modulus $b\in\{8,9\}$ define the charge of a partial column load $j$ and the allowance of a complete block of size $a$ by
+\[
+ c_b(j)=2\lfloor j/b\rfloor+\mathbf1_{j\bmod b>0},
+ \qquad g_b(a)=2\lfloor a/b\rfloor+\min(2,a\bmod b).
+\]
+The charge increases by zero or one at each step. In particular it is nondecreasing, though its increments need not be nonincreasing. For all $x,y\ge0$,
+\[
+ c_b(x)+c_b(y)\le g_b(x+y)\le g_b(x)+g_b(y).
+\]
+For the first inequality, if the residues carry, the two extra units cover both indicators. Otherwise use that the number of positive residues is at most their sum and at most two. For the second, without a carry use subadditivity of $\min(2,\cdot)$. With a carry, either both residues are at least two or one is one and the sum is exactly $b$. These cases suffice. The inequalities survive averaging the two pairs of functions. Write $c,g$ for either choice or the average.
+
+\lead{Unique cut.} As on page 6, take the singleton blocks explicitly and defer all other rows. At a cut of the fixed row order, let $x,y$ be prefix and suffix load vectors for a complete contribution and write $C(x)=\sum_j c(x_j)$. Applying the two inequalities to every column and its blocks gives
+\[
+ C(x)+C(y)\le \sum_{a\ge2} b_a g(a)=2B .
+\]
+Cut immediately after the first row for which the prefix charge exceeds $B$, using the end if there is no such row. All earlier prefixes cost at most $B$ and the chosen one costs at most $B+1$. The opposite suffix costs at most $B$, as do all its sub-suffixes.
+
+Sum over cuts $t=1,\ldots,n$. Enforce the prefix cap through $t-1$, allow the overshoot at $t$, and require a strict crossing at $t$ if $t<n$. Scan the suffix backward with cap $B$. Each contributing assignment survives once. Crossing depends on the row choices and their columns, so restoring the deferred partition later causes no ambiguity.
+
+\lead{Size.} For $0<v<1$ the number of loads of cost at most $B+1$ is at most $v^{-B-1}Z(v)^n$, where $Z(v)=\sum_{j\ge0}v^{c(j)}$. Pad to this whole domain restricted to coordinates at most $n$. It is downward closed. Pad with zeros after enforcing the cut tests, then apply the triangular join on page 6. Counters, cuts and coefficient operations contribute $2^{o(n)}$. No division by a ring element is required.
+\newpage
+\titlebar{08\quad CONSEQUENCES AND LIMITS}{Every pair of consecutive block sizes}
+\lead{Proposed profile result.} Over any commutative ring with identity, the sum of contributions from profiles supported on at most two consecutive sizes is computable in $O(1.879992^n)$ ring operations. Always assign a profile to only one rule. Pages 2 and 6 already cover the number of profiles, the cases through seven and those starting at nine. The two remaining pairs are treated below.
+
+\lead{One modulus.} Summing over residues gives $Z_b(v)=(1+(b-1)v)/(1-v^2)$. For blocks of size eight alone take $b=8$, $v=1/49$. Then $B/n=1/8$ and
+\[
+ Z_8(v)v^{-1/8}=\frac{343}{300}\,49^{1/8}<1.85972 .
+\]
+For sizes seven and eight, let $x$ be the fraction of rows in sevens. At $x\ge0.075$ the mean test on page 6 applies. Otherwise $B/n=1/8+x/56<0.1277$ and $Z_8(v)v^{-0.1277}<1.879992$.
+
+\lead{Mixing two moduli.} For sizes eight and nine let $y$ be the fraction of rows in nines. If $y\ge0.11$, take $b=9$ and $v=1/56$. Then $B/n=1/8-y/72\le889/7200$, and $Z_9(v)v^{-889/7200}<1.8794$.
+
+For $y\le0.11$ use $c=(c_8+c_9)/2$ and $g=(g_8+g_9)/2$. Now $g(8)=2$, $g(9)=5/2$ and $B/n=1/8+y/72\le911/7200$. The charge is one for loads 1 through 7, and $3/2$ for load 8. At higher loads $c_8\ge c_9$ since $c_b(j)=\lfloor j/b\rfloor+\lceil j/b\rceil$. Hence at $v=1/49$,
+\[
+ Z(v)\le1+7v+v^{3/2}+v^2 Z_9(v),
+ \qquad Z(v)v^{-911/7200}<1.8794 .
+\]
+All numerical comparisons here use rational powers cleared by integer exponentiation. The strict inequalities absorb subexponential overhead.
+
+\lead{What remains.} The profile in \code{profile.json} has mean about $14.558$, nonsingleton count about $0.12290n$ and budget fractions about $0.17608$ and $0.16576$ for the two moduli. These estimates do not reach the target there. This identifies a remaining test case, without a lower bound on other methods.
+
+\aside{\code{Regional.lean} verifies the two step bounds, split inequalities and subadditivity for all natural numbers, plus local valuation and divisibility implications. \code{periodic.py} checks the base comparisons and sample crossings. \code{profiles.py} and \code{second.py} verify the modular estimates by different interval bounds.}
+\end{document}

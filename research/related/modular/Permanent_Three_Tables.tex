@@ -1,0 +1,286 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,charter,helvet,courier,microtype,booktabs,array}
+\usepackage[margin=.95in,top=.88in,bottom=.95in,footskip=.44in]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The permanent over rings | Three tables for the permanent},pdfauthor={Research notes for David Schechter}}
+\definecolor{ink}{HTML}{222622}\definecolor{pine}{HTML}{146357}\definecolor{muted}{HTML}{5C645E}\definecolor{hair}{HTML}{C2D2CC}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Permanent over rings \enspace / \enspace Research notes for David Schechter}
+\fancyfoot[R]{\sffamily\small\color{muted}15 December 2026 \enspace / \enspace \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\titlebar}[2]{{\color{pine}\sffamily\small\bfseries #1}\par\vspace{1pt}{\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}{\color{hair}\hrule}\vspace{6pt}}
+\newcommand{\lead}[1]{\textbf{\color{pine}#1}}
+\newcommand{\aside}[1]{\par\vfill{\color{hair}\hrule}\vspace{6pt}{\small\color{muted}#1\par}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bb}{\mathcal{B}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\bet}{1.919353}
+\newcommand{\D}{0.940620000}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\capn}{\mathcal{N}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\HH}{\mathcal H}
+\linespread{1.047}\begin{document}\color{ink}
+\titlebar{01\quad ARITHMETIC COMPLEXITY \quad / \quad RESEARCH DRAFT}{Three tables for the permanent}
+\lead{Question.} Could three smaller tables give an $O(1.88^n)$ circuit for the permanent? The target rate in bits per row is $\log_2 1.88=0.91073266\ldots$. We separate the work of preparing the tables from the cost of contracting them. Throughout, $H$ denotes binary entropy, all logarithms are binary, and a circuit computes a formal polynomial.
+
+\lead{Proposed reduction.} Divide $33m$ positions into three regions of size $11m$. An ordered partition into three sets has the following required region counts, with one column per set:
+\[
+ m\begin{pmatrix}5&3&3\\3&5&3\\3&3&5\end{pmatrix}.
+\]
+Let $T_m(X,Y,Z)$ sum $X_A Y_B Z_C$ over all such partitions $(A,B,C)$. For every $n$, over any commutative ring with identity, one can compute $\per_n$ using $2^{o(n)}$ evaluations of $T_m$ at $33m=n+o(n)$ and
+\[
+ \boxed{\quad 2^{En+o(n)}\text{ additional ring operations},\qquad
+ E=\frac{H(5/11)+2H(3/11)}3=0.89491069\ldots\quad}
+\]
+The work outside the calls has base below $1.8595$. Each argument of $T_m$ has $\binom{11m}{5m}\binom{11m}{3m}^2=2^{33m E+o(m)}$ entries. The construction on pages 2--5 requires no tensor rank assumption.
+
+\lead{Why this does not give the target.} Using Theorem 3.2 of Liu [1] and its price assumptions, pages 6--7 give a lower bound of $2^{(0.95224528-o(1))33m}$ on the circuit size of $T_m$ on arbitrary inputs over a field. That has base above $1.93488$. The table entries produced from a single matrix have additional dependencies. A circuit specialized to those entries is outside this lower bound.
+
+\lead{A sharper test.} On an explicit size distribution, varying the routing rule within a cyclic three-region construction still leaves a geometric lower bound above $1.88045$ for the generic join. A weighted six-region choice takes the same lower-bound calculation below $1.88$ on that distribution. It remains open here how to compute that join quickly.
+
+\lead{A second reduction.} Pages 11--12 remove the column counts by interpolation. A circuit of size $O(1.87^n)$ for a particular weighted matching polynomial with blocks of size at most 4,095 would suffice for an $O(1.8786^n)$ permanent circuit. The implication holds over general commutative rings. The matching circuit is an open requirement.
+
+\aside{This is a written proposal for independent review. No new general upper bound of $1.88^n$ is claimed. Four local lemmas for this note and the finite calculations have separate checks. See pages 10 and 12 for dependencies and verification scope.}
+\newpage
+\titlebar{02\quad THE COMMON EXPANSION}{Objects and exact counting}
+For an $n\times n$ input $A$, put $h_a=(-1)^{a-1}(a-1)!$. Use the partition expansion
+\[
+ \per A=\sum_{\pi}\prod_{D\in\pi}\left(h_{|D|}\sum_{j=1}^n\prod_{i\in D}A_{ij}\right).
+\]
+Expand and fix a map from rows to columns. Inside each fiber the sum over partitions is the signed sum over permutations, grouped by their cycles. If a fiber has size at least two a transposition cancels this sum. Bijections survive with coefficient one.
+
+\lead{Profiles.} Fix the block multiplicities $b_a$, $\sum_a ab_a=n$, and write $p_a=ab_a/n$. The empty case is immediate. There are $O(\sqrt n)$ distinct sizes, so generating all profiles and retaining counts costs $2^{o(n)}$. For a cutoff $c$ take blocks of size $a\le c$ whole, with the displayed weight. For larger blocks take each row separately, choosing a column $j$ with weight $A_{ij}$. These are the deferred rows. Put
+\[
+ d=\sum_{a>c}p_a,\qquad q=\sum_{a>c}p_a/a .
+\]
+A table records occupied rows by a subset, called its mask, and deferred row counts by column, called its loads. No complete contribution has more than $nq$ occupied deferred columns. Within a table visit each candidate object once, skipping or taking it if disjoint from previous takes. Order candidates deterministically. Whole blocks and individual deferred rows are distinct event types.
+
+\lead{Restoring the deferred partition.} For combined load $t$ in one column use
+\[
+ M_0=1,\qquad M_t=\sum_{c<a\le\min(t,n),\ b_a>0}\binom{t-1}{a-1} h_a z_a M_{t-a}.
+\]
+Choose the block of a distinguished row. Multiply these moments over columns, extracting the coefficient of $\prod_{a>c}z_a^{b_a}$. Truncate powers at their targets. There are $(n+1)^{O(\sqrt n)}=2^{o(n)}$ marker states. Use the recurrence through $2n$ when a join requests it. Require the masks to partition the rows and the whole-block totals to match. This recovers every term exactly.
+
+\lead{Dichotomy.} Pages 3--4 handle profiles passing one of five linear inequalities by two tables. In the remaining case page 5 uses a three-way assignment. The same partition expansion supplies both branches.
+
+\aside{Integer constants have polynomial bit length and can be built by doubling and addition. All formal truncations and coefficient operations can be expanded into division-free ring operations.}
+\newpage
+\titlebar{03\quad THE REDUCTION}{Choosing the order without overcounting}
+Let $K=\max(16,\lfloor\sqrt{\log(n+1)}\rfloor)$. Object sizes are at most $K$. We give a deterministic way to obtain typical row labels for each complete object family. A family consists of the whole blocks and the individual deferred rows. Its row labels do not depend on the chosen columns.
+
+\lead{Guessing a template.} For large $n$ take a prime $P$ between $\lceil\log^6 n\rceil$ and twice that number. Read row indices $0,\ldots,n-1$ as polynomials over $\mathbb F_P$ with their base-$P$ digits as coefficients, low digit first. At each evaluation point, group rows by equal values. Group sizes are at most $\lceil n/P\rceil$ by varying the low digit. Each pair collides at $O(\log n)$ points by the root bound.
+
+For each point guess the total size of objects with a repeated group. Use the first minimizing point. Counting pairs gives a minimum $O(n K^2\log n/P)=o(n)$. Reject guesses exceeding this bound, using $\lfloor\log_P(n-1)\rfloor\binom K2 n/P$ as the precise limit. Guess the counts of objects by their ordered group words in increasing row order, distinguishing deferred rows. Check group sizes, selected collision total and profile. There are $P^{O(K)}=n^{o(1)}$ counters, including the collision totals for all points. All guesses and partial counters together have $2^{o(n)}$ possibilities.
+
+\lead{Labeling.} Independently label the $P$ groups. For the two tables use an even number of equal bins $M=2\lceil\log n\rceil$. For three tables use the colors and auxiliary coins on page 5. Track the additive statistics on the corresponding page. They are determined by the group words. Their expectations differ from independent row labeling by at most the mass of repeated-group objects. Changing a group label affects at most $K\lceil n/P\rceil$ rows counting entire objects. Revealing independent labels consecutively gives variance $O(K^2 n^2/P)$ by summing the squared martingale difference bounds. Chebyshev and a union bound over $O(\log n)$ statistics give simultaneous error $o(n)$ with positive probability, using tolerance $n/\lceil\log n\rceil$ about the group means. Enumerate the $2^{o(n)}$ labelings and take the first successful one.
+
+\lead{Uniqueness.} Charge each taken object to the actual additive counters for its word and for collisions at every point. Check their sums across the tables at the join. Each family fixes its counters, then its chosen labeling. The join enforces both. In each table require its terminal word counts fixed by the template and the routing, and cap partial counts. Ignore a template if no labeling passes. A genuine template has a passing labeling by the preceding estimate. All guessed templates must meet the histogram and collision bounds, even if they cannot arise from disjoint objects. Use direct expansion for the finitely many small dimensions outside these estimates.
+\newpage
+\titlebar{04\quad FIVE LINEAR TESTS}{The two-table branch}
+At a cutoff $c$ assign an object to the bin of its earliest row. Process the first half of bins forward and the second half backward. At each full forward boundary all earlier rows must be covered. In the remaining fraction $u$ the expected number of marked rows of size $a\le c$ is $np_a(u-u^a)$. At a reverse boundary only the scanned suffix of length fraction $u$ can be marked. Count missing rows inside it, with the same expectation. Deferred rows cause no uncertain marks at full boundaries. Monitor these totals, bin prefix sizes and deferred counts at all boundaries by page 3, enforcing the prescribed counts there. In a forward prefix all deferred marks are forced in the covered region. In a reverse prefix every marked row belongs to the suffix. A bin contains $o(n)$ rows. Disjointness permits at most one successful take per owner row. Within one bin the extra mask and load changes have $2^{o(n)}$ possibilities by subset and composition counts, since $c\le16$.
+
+Put $\lambda_1=0$ and $\lambda_a=\max_{0\le u\le1}(u-u^a)=(1-1/a)a^{-1/(a-1)}$ for $a>1$. The binomial bound with odds $z/(1-z)\le1$ bounds the mask rate by $-\log(1-z)+L\sum_{a\le c}p_a\lambda_a$, $L=\log((1-z)/z)$. Each side has at most $m=nd/2+o(n)$ deferred rows. The load count is at most $\sum_{j\le nq}\binom nj\binom mj$, since positive compositions of total at most $m$ give the second binomial. Use odds $s/(1-s),s/(f-s)$, whose product is at most one. Multiply the sum by that product to power $nq$, replace the power by $j$, then expand both binomials independently. The combined rate is at most $p\cdot F$, where
+\[
+ A=-\log((1-z)(1-s)),\quad B=\tfrac12\log\frac f{f-s},\quad
+ T=\log\frac{(1-s)(f-s)}{s^2}.
+\]
+\[
+ F_a=A+\begin{cases}L\lambda_a&a\le c,\\ B+T/a&a>c.\end{cases}
+\]
+Use the rounded bounds on page 10. If any test gives $p\cdot F\le0.894$, use it.
+
+\lead{Join cost.} For load indices $0\le i,j\le n$ form $S_{ij}=\mathbf1_{i=j}+vM_{i+j}$ modulo $v^{n+1}$. Selecting $[v^n]$ over $n$ columns selects every moment. Symmetric elimination gives $S=LDL^\top$ since each pivot is one modulo $v$ and has a finite geometric inverse. Apply $L^\top$ along each load coordinate of each table. Indices only decrease, so pad to the downward-closed mass and support bounds. The diagonal pairing matches equal transformed loads and complementary masks, with polynomially many transitions per coordinate per entry. Marker and template factors cost $2^{o(n)}$. The join therefore preserves the rate. To count all operations, index layers by the next candidate. Each skip and each of the at most $n$ takes per state is a ring addition or a product followed by an addition. Lower sets can be listed by subsets and positive compositions. At a boundary within the scan, generate successors only from surviving states. No sweep over the entire power set is required.
+\newpage
+\titlebar{05\quad ROUTING THE REMAINING PROFILES}{Why the ratio is five to three to three}
+For $a$ independent uniform three-color labels let $g_a$ be the expected largest color count divided by $a$. The exact certificate on page 10 proves that failure of all five tests implies $\sum p_a g_a>5/11$.
+
+Use cutoff $K$ from page 3. Replace $g_a$ by one for sizes above $K$, since their rows now enter individually. Write $g$ for the resulting weighted average. Assign each object to a table of maximum color count with probability
+\[
+ \tau=\frac{5/11-1/3}{g-1/3},
+\]
+and otherwise to a uniform table. Break plurality ties uniformly. Implement the coin by rounding $\tau$ down to a multiple of $1/\lceil\log n\rceil$ and use an independent uniform six-sided label for tie or table selection. Use the auxiliary labels of the object's first row. All calculations to choose the rule use rational numbers. No division in the input ring is required.
+
+By symmetry the expected fraction of rows sent to the table matching their own color is $5/11+o(1)$. The two other choices each have probability $3/11+o(1)$ conditional on color, averaged over the profile. Monitor all nine row-color and destination counts, and the region sizes. Page 3 realizes them to $o(n)$ error. Partial counts cannot exceed the designated final ones because every mark is permanent within a scan.
+
+\lead{Width.} Each table chooses a subset of each of three regions of size $n/3+o(n)$. Its final relative quotas are $5/11,3/11,3/11$ in some order, all below one half. The binomial sums up to those quotas cost $2^{En+o(n)}$. Each load vector has support at most $n/(K+1)$ and mass at most $n$, hence the number of vectors is at most $\sum_{j\le n/(K+1)}\binom nj^2=2^{o(n)}$. Enumerate all triples of loads. For each triple the moment coefficient on page 2 is independent of the three masks. The number of candidate objects is $n^{O(K)}=2^{o(n)}$.
+
+\lead{One standard tensor.} For each compatible combination of terminal counters and loads, use one array per table indexed by the final masks, with zero for unattained masks. Let $N_{ij}$ be the actual region counts and $a_{ij}$ the entries of the matrix on page 1. Take $m=\max_{ij}\lceil N_{ij}/a_{ij}\rceil$. Add $ma_{ij}-N_{ij}$ dummy positions in region $i$ forced to table $j$. Set inconsistent entries to zero and copy the others. The added positions number $o(n)$. This gives a bijection of the partitions in the join and the supported partitions of $T_m$. All enumeration, padding and summation costs outside the calls are covered by the stated bound.
+\newpage
+\titlebar{06\quad GEOMETRIC LOWER BOUND}{Splitting unequal parts into equal pieces}
+For a probability triple $p=(p_0,p_1,p_2)$ and integral counts $b p_i$, let $P_b(p)$ be the coefficient tensor of ordered partitions of $b$ positions with those counts. There is one tensor index per party, indexed by subsets of the appropriate size. Each admissible triple has coefficient one. Several independent regions give a tensor product with the three indices grouped by party. In particular $T_m$ uses three cyclic rotations of $(5,3,3)/11$.
+
+\lead{External input.} We assume the planar tensor price $\Phi$ and the unsigned case of Liu [1, \S2 and Theorem 3.2], which relies on [2]. Prices add on tensor products, are invariant under rigid motions, and cannot increase under linear maps local to a site. Legs at a common site may be grouped. On the vertices of a regular unit triangle the price is at most $w_3\log R$, where $R$ is ordinary rank and $w_r=r\sin(\pi/r)$.
+
+Let $B_{r,h}$ be the tensor of ordered partitions into $r\ge3$ parts of size $h$ on $b=rh$ positions. For $e_j=\exp(2\pi\mathrm i j/r)$ and arbitrary placements $x_j$, the two estimates used here are
+\[
+ \Phi(B_{r,h};e)\ge r w_r\bigg(h-\log\binom{h+r-1}{r-1}\bigg),
+ \qquad
+ \Phi(B_{r,h};x)\ge \frac{\Phi(B_{r,h};e)}{r}
+ \sum_{j=0}^{r-1}\langle e_j,x_j\rangle .
+\]
+We use these estimates as hypotheses. No independent verification of the price theory is claimed.
+
+\lead{Regrouping.} Take rational $p$ and choose $r\ge3$ with $rp_i$ integral. Put $s_i=\sum_{k<i}p_k$ for $0\le i\le3$. Place the $rp_i$ consecutive legs $rs_i\le j<rs_{i+1}$ at triangle vertex $u_i$, allowing a common rotation. At that vertex send a basis element for subset $S$ of size $bp_i$ to
+\[
+ \sum_{\substack{S_1\sqcup\cdots\sqcup S_{rp_i}=S\\ |S_k|=h}}
+        e_{S_1}\otimes\cdots\otimes e_{S_{rp_i}} .
+\]
+Here the $e_S$ denote subset basis vectors. Use the scalar one for an empty group. Applied at all sites to $P_b(p)$, these maps give exactly $B_{r,h}$. Each fine partition has a unique predecessor obtained by union, even in positive characteristic. Consequently $\Phi(P_b(p);u)\ge\Phi(B_{r,h};x)$.
+
+\aside{The direction of the local map is important. Splitting a subset produces all its ordered refinements with coefficient one. Summing refinements back to their union could introduce a nonunit multiplicity.}
+\newpage
+\titlebar{07\quad THE PRICE OF A JOIN}{A rate for any fixed triple}
+Write $z=\exp(2\pi\mathrm i/r)$, $\omega=\exp(2\pi\mathrm i/3)$, and $u_i=\exp(\mathrm i\theta)\omega^i$. Maximizing the dot product from page 6 over the common rotation gives
+\[
+ \max_\theta\sum_j\langle e_j,x_j\rangle
+ =\left|\sum_{i=0}^2\omega^{-i}\!\!\!\sum_{rs_i\le j<rs_{i+1}}\!\!\! z^j\right|
+ =\frac{\sin(\pi/3)}{\sin(\pi/r)}
+ \left|\sum_{i=0}^2 \exp\big(2\pi\mathrm i(s_i-i/3)\big)\right|.
+\]
+Indeed, multiply the middle sum by $1-z$ and telescope. The coefficient of each $\omega^{-i}z^{rs_i}$ becomes $1-\omega$, using $z^r=1$. Taking the squared modulus gives
+\[
+ L(p)=\frac13\sqrt{3+2\sum_{i=0}^2\cos\big(2\pi(p_i-1/3)\big)} ,
+ \qquad \frac{\Phi(P_b(p);u)}{w_3}\ge bL(p)-O_r(\log(b+1)).
+\]
+The last inequality uses $b=rh$. For limiting proportions $p$, choose a fixed rational triple $q$ on the same support, sufficiently close that $(1-\delta)q_i<p_i$ on that support. Keep a multiple of its denominator of size $(1-\delta)b+O(1)$, fixing the remaining positions to the parties so that the kept counts are exact. This is a restriction by subset coordinates. Take the large-size limit before letting $\delta$ and the approximation error tend to zero.
+
+\lead{Combining regions.} For a fixed number of regions of asymptotic fractions $\alpha_k$ and limiting proportions $p^{(k)}$, price additivity gives
+\[
+ \log R\ \ge\ n\sum_k\alpha_k L(p^{(k)})-o(n).
+\]
+Independent fine polygons can be rotated separately in the calculation, since each coarse equilateral placement is congruent to the same fixed triangle. Rank multiplicativity is unnecessary.
+
+\lead{Circuits.} A division-free binary circuit with $s$ gates for a formal trilinear polynomial gives rank at most $6s$. Induct over gates. Quadratic parts lie in the span of the products of the two linear parts at multiplication gates. Cubic parts are sums of these same products times linear forms, collecting all uses of each product. Keeping tridegree $(1,1,1)$ gives at most six rank-one terms per product. The argument works with constants and over every field.
+
+For $p=(t,(1-t)/2,(1-t)/2)$ write $\ell(t)=(1+2\cos(\pi(t-1/3)))/3=L(p)$. At $5/11$ the value lies in $(0.95224528,0.95224530)$. At $1/2$ it is $0.91068360\ldots$, just below the target. These are lower estimates for generic joins.
+\newpage
+\titlebar{08\quad A SPECIFIC OBSTRUCTION}{Optimizing over cyclic assignments}
+Consider the fixed profile in \code{profile.json}. Entry $a$ divided by $10^{12}$ is the fraction $p_a$ of rows in blocks of size $a$ for $1\le a\le86$. The last coordinate is taken literally as size 86. All multiples of $10^{12}\operatorname{lcm}(1,\ldots,86)$ realize this profile. Take every block whole.
+
+\lead{Restricted routing model.} Rows have three colors. For every size, assume the histogram of block color counts tends to its independent uniform multinomial law. Assign each whole block to one of three tables. Require that the limiting three region distributions over tables are cyclic rotations of one common vector, with the destination rotating together with the color. This permits arbitrary tie handling and mixtures subject to those conditions.
+
+Let $v$ be the limiting row distribution of color minus destination modulo three. The region distributions are permutations of $v$. For a block of counts $(i,j,k)$, its contribution, before weighting, is a cyclic rotation of $(i,j,k)/a$. Write $\operatorname{rot}$ for the three cyclic shifts. Therefore $v$ lies in the polygon
+\[
+ \mathcal P=\sum_{a=1}^{86}\ \sum_{i+j+k=a}
+ \frac{p_a}{a\,3^a}\binom{a}{i,j,k}
+ \operatorname{conv}\big(\operatorname{rot}(i,j,k)\big),
+\]
+where addition is Minkowski addition. This inclusion needs no independence between assignment choices. By page 7 the generic join has lower rate at least $\min_{v\in\mathcal P}L(v)$.
+
+\lead{Exact minimization.} Work in the first two coordinates. Start at the sum of the lowest vertices, breaking ties to the left. Merge counterclockwise edge lists by angle starting at the positive horizontal axis, adding vectors with equal direction. This traces the polygon because maximizing a linear functional on a sum adds the corresponding exposed faces. A summand with three identical coordinates contributes only a translation. The integer computation gives 5,184 vertices, all with each coordinate strictly between $1/12$ and $1/2$.
+
+Throughout this interval the cosine in $L^2$ is concave. The minimum is attained at a vertex. The rational enclosures in \code{geometry.py} give
+\[
+ 0.91107907 <\min_{v\in\mathcal P}L(v)<0.91107909 .
+\]
+Thus this entire family of generic joins has base above $1.88045$ under the price hypotheses. A candidate vertex has coordinates approximately $(0.232615,0.269097,0.498288)$.
+
+\aside{This is a restriction on one route through this profile. Other choices include splitting blocks, passing the profile to another algorithm or evaluating the contraction directly from its common matrix.}
+\newpage
+\titlebar{09\quad ANOTHER ROUTING RULE}{Six regions pass the same numerical test}
+Keep the exact profile on page 8. Independently give a row a uniform color in $\{0,1,2\}$ and a uniform weight in $\{3,4\}$. Send each whole block to the color of greatest total weight in that block, splitting ties uniformly. Each of the six color and weight combinations is a region. The labels and tie coins can be implemented by the group construction on page 3, tracking eighteen regional counts. For this bounded profile, eventually $K\ge86$.
+
+\lead{Tagged row calculation.} Let $t_w$ denote the probability that a randomly tagged row, conditional on weight $w$ and color zero, goes to table zero. In a block of size $a$, start at $(0,0)$ and take $a-1$ independent steps. The coordinates are the score of color zero minus the scores of colors one and two. Each step is uniform over
+\[
+ (d,d),\quad(-d,0),\quad(0,-d),\qquad d\in\{3,4\}.
+\]
+Write $(I,J)$ for the final pair. The tagged row adds $(w,w)$. Its winning probability, including ties, is therefore
+\[
+ t_w=\sum_{a=1}^{86} p_a\,
+ \E\!\left[\frac{\mathbf 1_{\{I\ge-w,\ J\ge-w\}}}
+ {1+\mathbf 1_{\{I=-w\}}+\mathbf 1_{\{J=-w\}}}\right].
+\]
+Each remaining destination gets half the residual probability by symmetry. The exact walk in \code{six.py} gives the following values rounded down.
+\begin{center}\renewcommand{\arraystretch}{1.19}
+\begin{tabular}{@{}lrr@{}}\toprule
+Weight & Own table & Each other table\\\midrule
+4 & $0.525781578325$ & $0.237109210837$\\
+3 & $0.470320508935$ & $0.264839745532$\\\bottomrule
+\end{tabular}\end{center}
+
+\lead{What changes.} The geometric rate calculated on page 7 now satisfies
+\[
+ 0.9105164<\tfrac12\big(\ell(t_4)+\ell(t_3)\big)<0.9105166
+   < \log_2 1.88 .
+\]
+Even allowing arbitrary partial masks through half occupancy in either own-color region, each table has rate at most $(1+2H(0.265))/3<0.89$. This follows by summing up to each quota in the other four regions. It concerns table preparation only.
+
+\aside{The number $1.87972$ is the approximate base of a lower estimate on this profile. A stronger obstruction could still apply. One open problem is to use the fact that all three inputs are coefficient arrays built from the same block weights, without first treating them as arbitrary independent arrays.}
+\newpage
+\titlebar{10\quad REPRODUCIBILITY}{Five tests and a finite certificate}
+For each row of the following table, keep $c$ as given and divide the remaining entries by $10^6$. The last column is the multiplier $w_j$ of test $j$.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$c$ & $10^6z$ & $10^6s$ & $10^6f$ & $10^6w_j$\\\midrule
+2&2112&108866&495776&143201\\
+4&60228&58543&420287&10438\\
+5&161202&20795&325917&12129\\
+10&224805&8541&276973&14734\\
+16&289312&1360&233127&58744\\\bottomrule
+\end{tabular}\end{center}
+Round $A,L,2B,T$ from page 4 upward to multiples of $10^{-4}$ using integer powers. For $a>1$ round $\lambda_a$ upward to multiples of $10^{-6}$ using $\lambda_a^{a-1}=(a-1)^{a-1}/a^a$. Denote the resulting upper fees by $\widehat F_{ja}$. The exact check in \code{prices.py} verifies for $1\le a\le17$ and at infinity, with $g_\infty=1/3$,
+\[
+ g_a>\frac5{11}+\sum_j w_j(\widehat F_{ja}-0.894)+0.0005 .
+\]
+Here $g_a$ is the multinomial sum of $\max(i,j,k)/(a3^a)$ times $\binom a{i,j,k}$. For $a\ge17$ the right side is $v+w/a$ with $v<1/3$. The quantity $a(g_a-1/3)$ is nondecreasing. Adding one uniform color increments the largest count with probability at least $1/3$. This proves the inequality on the tail from its value at 17. Average over the profile to get page 5. The mask check uses $2^{33E}=11^{33}/(5^5 6^6 3^6 8^{16})$.
+
+\lead{Checks.} \code{geometry.py} brackets $\pi$ by the alternating arctangent series in Machin's formula, rounds arguments outward on a $10^{-13}$ grid, and bounds cosine on $[0,2]$ by Taylor polynomials of degrees 14 and 16. \code{six.py} uses integer counts. \code{triples.py} checks 64 small matrices through dimension seven, including arithmetic modulo 2, 4 and 6, against independent partition and permutation sums. It exercises routing, moments and padding, without constructing the full asymptotic selector. \code{Regional.lean} checks the algebraic averaging and tail implications, a regrouping identity and a squared-norm identity. The construction, external dependencies and end-to-end size bounds remain outside this Lean check.
+
+{\small
+\lead{Sources and context.} [1] Y. Liu, \emph{Sharp exponential circuit lower bounds for the noncommutative permanent and determinant}, \href{https://hexagonmath.org/pdf/2611.00994v2}{Hexagon 2611.00994v2}, 2026, pp.~2--5.
+[2] OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 Nov 2026.
+[3] A. Bj\"orklund, P. Kaski, T. Koana and J. Nederlof, \emph{Kronecker scaling of tensors with applications to arithmetic circuits and algorithms}, ICALP 2026, art.~36.
+For the partition approach see R. Curticapean, \emph{Get Permanent Results Faster by Counting Stars}, and Yao, Wang and Liu, \href{https://arxiv.org/abs/2612.20782}{arXiv:2612.20782}. This note extends the project's earlier two-table drafts.\par}
+\newpage
+\titlebar{11\quad AN ALTERNATIVE REDUCTION}{Removing the column counts}
+We can bypass the generic trilinear problem. The replacement has a single matrix and a vector of weights on uncovered rows. It also admits an explicit tradeoff between block size and the allowed cost per call. This reduction is independent of the geometric hypotheses.
+
+\lead{The smaller task.} For an integer cutoff $c\ge1$ fix counts $b_1,\ldots,b_c$ with $\sum_{a\le c}a b_a=n-D$. Given $A$ and $y\in R^n$, compute
+\[
+ F_{A,b}(y)=
+ \sum_{\mathcal M}
+ \prod_{B\in\mathcal M}\left(h_{|B|}\sum_{j=1}^n\prod_{i\in B}A_{ij}\right)
+ \prod_{i\notin\cup\mathcal M}y_i .
+\]
+Here $\mathcal M$ runs over unordered families of disjoint nonempty subsets with exactly $b_a$ sets of each size $a\le c$ and no others. Ordinary singleton blocks are included. For the reduction it suffices to evaluate this polynomial at $y=A u$ for vectors $u$ of support at most $Q$.
+
+\lead{Reduction for a full profile.} Put $D=\sum_{a>c}ab_a$ and $Q=\sum_{a>c}b_a$. Write $G(u)=F_{A,b}(Au)$, homogeneous of degree $D$ in $u$. The required contribution equals
+\[
+ \sum_{\substack{|\alpha|=D\\ |\operatorname{supp}\alpha|\le Q}}
+ [u^\alpha]G(u)\ 
+ \left[\prod_{a>c}z_a^{b_a}\right]\prod_{j=1}^n M_{\alpha_j}.
+\]
+Indeed, expanding the uncovered vertices chooses their columns. A nonempty deferred column requires a whole block, so more than $Q$ such columns cannot contribute. Page 2 restores the deferred partitions, without any division by factorials.
+
+\lead{A smaller interpolation grid.} Use the lower set
+\[
+ \Lambda=\{\beta\in\mathbb N^n:|\beta|\le D,\ |\operatorname{supp}\beta|\le Q\},
+ \qquad |\Lambda|=\sum_{j=0}^Q\binom nj\binom Dj .
+\]
+For each $\beta$ evaluate $G$ at $(\lambda_{\beta_1},\ldots,\lambda_{\beta_n})$, where $\lambda_0=0$ and all differences between distinct nodes are units in a ring extension. Terms of support above $Q$ vanish at every node. The surviving polynomial is supported on $\Lambda$, because total degree is $D$. The next page shows how to use one evaluation per grid point with polynomial overhead.
+
+\aside{In particular, taking $c=K$ from page 3 gives $Q=o(n)$ and a subexponential number of evaluations. Only profiles failing all five tests require this alternative. No arbitrary table inputs appear in $F$.}
+\newpage
+\titlebar{12\quad THE COST OF INTERPOLATION}{An explicit sufficient target}
+\lead{Extracting the answer.} For $k\ge0$ put $N_k(x)=\prod_{i<k}(x-\lambda_i)$ with indices starting at zero. Products $\prod_j N_{\alpha_j}(u_j)$ for $\alpha\in\Lambda$ form a unitriangular basis on the lower set. Each evaluates to zero at node $\beta$ unless $\alpha\le\beta$ coordinatewise. The evaluation map factors into axis-by-axis triangular maps. Every intermediate index lies between an input and an output, hence in $\Lambda$. Each axis fiber is an initial segment, so inverse divided differences on it cost $O((D+1)^2)$. The top-degree Newton coefficients are exactly the degree-$D$ monomial coefficients. This uses $\operatorname{poly}(n)|\Lambda|$ operations besides evaluations and restoring the moments.
+
+\lead{Extension over any ring.} Take distinct primes $p,q>n$ of size $O(n+1)$ and use $R[t]/(\Phi_{pq}(t))$ with cyclotomic polynomial $\Phi_{pq}$. Put $\lambda_i=t^{i-1}$ for $1\le i\le D$. Since $t^{pq}=1$ in the quotient, $t$ is a unit. For $1\le k<n$, the power $t^k$ is again a root of $\Phi_{pq}$ by divisibility over the integers, since $\gcd(k,pq)=1$. As $\Phi_{pq}(1)=1$, write $\Phi_{pq}(x)=1+(x-1)J(x)$. Then $-J(t^k)$ inverts $t^k-1$. All inverses are fixed constants. The modulus is monic of polynomial degree, so multiplication and projection back to the constant coordinate have polynomial ring cost.
+
+\lead{Bound.} Let $S_c(n)\ge1$ bound the division-free circuit size for the smaller task, uniform over commutative rings and the profiles used. The grid and moment costs, summed over profiles, give an additional branch of size
+\[
+ 2^{o(n)} S_c(n)\max_{\text{used profiles}}\sum_{j\le Q}\binom nj\binom Dj
+ \ \le\ S_c(n)\,2^{\,2n H(1/(c+1))+o(n)} .
+\]
+The inequality uses $D\le n$ and $Q\le n/(c+1)$. Add the fallback cost $2^{0.894n+o(n)}$. At $c=4095$ the exact inequality
+\[
+ 1.87\, 2^{2H(1/4096)} < 1.8786 < 1.88
+\]
+leaves strict slack to absorb the subexponential factors. This gives a sufficient target for the smaller task. Its circuit size is still unknown here.
+
+\aside{\code{interpolate.py} tests the reduction on 72 matrices through $n=7$ with cutoffs 1, 2 and 4 capped at $n$. It checks 512 profiles and 12,420 retained coefficients against direct expansion, including rings modulo 2, 4 and 6. Tests at those sizes do not establish an asymptotic bound.}
+\end{document}

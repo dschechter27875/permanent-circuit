@@ -1,0 +1,4 @@
+PASS nested covers, input masks 1198
+PASS 28 comparison runs including composite moduli, partial boundaries and protected moments
+PASS factorial joins and column class counts
+PASS weighted diagonal joins with two columns over 2, 3, 4 regions and monotone activation controls

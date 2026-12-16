@@ -1,0 +1,8 @@
+anchor sha256 1afaf7c30991b3c9bb3bef971240bd4524f0b4f6513801ea12b1fea53eae08be
+rows checked 50
+rows checked 100
+rows checked 150
+rows checked 200
+rows checked 250
+PASS 272 rules, 31460 spans, 5411120 endpoint inequalities.
+Largest final weighted cap -2575153546347577779942255609071 at size 2

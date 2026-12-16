@@ -1,0 +1,137 @@
+% Compile twice with pdfLaTeX (TeX Live, including the recommended fonts).
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,charter}
+\usepackage[letterpaper,left=.95in,right=.95in,top=.84in,bottom=.91in,footskip=.42in]{geometry}
+\usepackage{xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={David Schechter},pdftitle={A width lower bound for permanent tables},pdfsubject={The optimal cut rank for the 5 and 22 block profile}}
+\definecolor{ink}{HTML}{272421}
+\definecolor{ochre}{HTML}{9A442C}
+\definecolor{quiet}{HTML}{665D54}
+\definecolor{hair}{HTML}{D4CAC0}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\tr}{^{\top}}
+\newcommand{\lead}[1]{{\color{ochre}\bfseries #1}}
+\newcommand{\sect}[2]{\par\addvspace{10pt}{\fontsize{15.5}{18}\selectfont
+\textcolor{ochre}{#1.}\enspace #2\par}\nopagebreak\vspace{1pt}}
+\newcommand{\smallline}{\color{quiet}\fontsize{9.5}{11}\selectfont}
+\newcommand{\thinrule}{{\color{hair}\hrule height .5pt}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\smallline David Schechter\enspace\textcolor{hair}{/}\enspace\textit{A width lower bound for permanent tables}}
+\fancyfoot[R]{\smallline\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\color{ink}
+\fontsize{10.8}{13.55}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\plus}[1]{[#1]_+}
+\newcommand{\ee}{\mathcal H}
+{\fontsize{22.4}{25}\selectfont A width lower bound for permanent tables\par}
+{\color{quiet}David Schechter\hfill\textit{Draft}\enspace\textcolor{hair}{/}\enspace December 14, 2026\par}
+\vspace{5pt}\thinrule\vspace{6pt}
+
+\lead{Proposed theorem.} Consider the partition expansion of the permanent over $\Q$. Fix a profile with $P=109/200$ of the rows in blocks of size 5 and $Q=91/200$ in blocks of size 22. In the model below, let $W_n$ be the minimum, over processing choices and schedules, of the maximum cut rank over all classes and cuts. Along sizes realizing this profile,
+\[
+ \limsup_{n\to\infty}\frac{\log_2 W_n}{n}=D_*,
+ \qquad 0.93294080308159<D_*<0.93294080308161 .
+\]
+The base is $2^{D_*}\approx 1.90916368953$. This bound applies to the width of separate class computations with independent variables on each side of a cut. It leaves unrestricted circuits open.
+\vspace{6pt}\thinrule\vspace{3pt}
+
+\sect{1}{The model and the cost of remembering rows}
+For a partition $\pi$ of the row labels, give each block $B$ a column and sum its weights. The expansion is
+\[
+ \per A=\sum_\pi\prod_{B\in\pi}
+ \left((-1)^{|B|-1}(|B|-1)!\sum_{j=1}^n\prod_{i\in B} A_{ij}\right).
+\]
+Indeed, for a fixed row-to-column map the signed cycle weights sum to zero on any fiber of size at least two. The bijections alone survive.
+
+Split rows evenly into $K=\lfloor\log_2(n+1)\rfloor$ named groups, allowing sizes to differ by one. Mark each block size ordinary or deferred for the whole profile. A class fixes the multiset of group-count vectors of ordinary blocks. Each vector records how many rows of a block lie in each group. This leaves each group's remaining rows as its deferred quota.
+
+Each ordinary size has its own growing set of visited groups. The prefix takes all its blocks touching that set. A shared visited set takes the deferred quotas of its groups. All sets grow from empty to full, one group per step, in any interleaving and order chosen per class. The suffix takes the remainder. At a cut, use independent entries $X_{ij}$ for prefix rows and $Y_{ij}$ for suffix rows in each summand of the class polynomial $F$. A deferred block may use both alphabets in one column. The cut rank is the least $w$ in a separated expansion. Each product contributes rank at most one, and a rank factorization attains equality.
+\[
+ F(X,Y)=\sum_{i=1}^w f_i(X)g_i(Y),
+ \qquad w=\rank_{\Q}\big([X^\alpha Y^\beta]F\big)_{\alpha,\beta}
+ \quad\text{at the minimum}.
+\]
+
+\lead{Proof.} For each ordinary size $a$, use every $a$-subset of groups equally often, with one row per group in each block. Choose divisible sizes as on page 2. Let $x,y$ be the visited fractions for 5 and 22, using quota progress for a deferred size. Set $U=P(1-x)^{e_5}$ and $V=Q(1-y)^{e_{22}}$, with $e_a=a-1$ for ordinary sizes and $e_a=0$ otherwise. Write $H$ for binary entropy and $[z]_+=\max(z,0)$. The sets of prefix rows (masks) alone give at least $2^{nM-o(n)}$ disjoint nonzero matrix blocks, where
+\[
+ M=(1-\max(x,y))H(U+V)+\plus{y-x}H(U)+\plus{x-y}H(V).
+\]
+
+To see the mask count, consider an unvisited group after $j$ visits for an ordinary size $a$. The fraction of its size-$a$ rows still on the suffix side is
+$\binom{K-j-1}{a-1}/\binom{K-1}{a-1}=(1-j/K)^{a-1}+O_a(1/K)$.
+It is zero inside the visited set. A deferred quota stays entirely on the suffix side until its group is visited, which explains the zero exponent.
+
+\newpage
+\sect{2}{A diagonal minor for each row mask}
+Relabeling within each group realizes every choice of the prescribed number of prefix rows. Stirling's formula adds the corresponding group entropies. Nesting the visited sets minimizes this sum because $H(U)+H(V)\ge H(U+V)$. Complementary row masks give disjoint matrix blocks.
+
+\lead{Choosing columns.} Within each mask we construct a diagonal minor of order $2^{nL-o(n)}$, so the cut rank is at least $2^{n(M+L)-o(n)}$. Reserve one column for all ordinary rows. On each side, place the rows of any other occupied column entirely in one group. An ordinary block needs distinct groups on one side. Thus the other columns contain only deferred rows. We assign them exactly enough rows to exhaust the deferred slots. On the diagonal the monomial has a completion and its coefficient is nonzero, since every history in the profile has the same sign over $\mathbb Q$.
+
+\lead{Neither size deferred.} One complementary pair of monomials suffices. Set $L=0$.
+
+\lead{One size $b$ deferred.} Suppose its row fraction is $\delta$ and set $q=\delta/b$. Let $r$ be its visited fraction and $t=\min(r,1-r)$. Start on the smaller side. For $1/b\le t\le 1/2$, select $qn$ distinct nonreserved columns. Assign each a load $i\in\{1,\ldots,b-1\}$ with frequencies $\pi_i$ of mean $bt$. Put $b-i$ rows in the same column on the other side. Different supports need more than $qn$ blocks. Equal supports require exactly one block per column, so each load determines its mate uniquely. This gives a diagonal minor of order
+\[
+ \binom{n-1}{qn}\frac{(qn)!}{\prod_{i=1}^{b-1}(qn\pi_i)!}.
+\]
+Up to $o(1)$, the normalized log is
+\[
+ L=H(q)+q\ee(\pi),\qquad \ee(\pi)=-\sum_i\pi_i\log_2\pi_i .
+\]
+For $0\le t<1/b$, freeze $qn-btqn$ columns containing $b$ rows each on the larger side. Choose $btqn$ variable columns from the remaining nonreserved ones and split them as $1,b-1$. The support test gives $\binom{n-1-qn+btqn}{btqn}$ choices. After ignoring the reserved column, the exponent is at least $btH(q)$ by concavity of $(u,v)\mapsto uH(v/u)$ between $(1-q,0)$ and $(1,q)$.
+
+\lead{Both sizes deferred.} At the halfway cut $M=0$. Write $q_5=P/5$, $q_{22}=Q/22$. Choose distinct columns, one per block. Spread the 5-blocks uniformly over loads 1 through 4 and the 22-blocks uniformly over 5 through 17. Complement each load to its block size on the other side. Different supports require too many blocks. For equal supports each column has one block. A mixed pair of loads sums to an integer from 6 to 21, so the two ranges cannot mix. Within a range each load has a unique complement. Including the unchosen columns gives
+\[
+ L=\ee\big(1-q_5-q_{22},\underbrace{q_5/4,\ldots,q_5/4}_{4},
+                  \underbrace{q_{22}/13,\ldots,q_{22}/13}_{13}\big)>0.933194 .
+\]
+
+If an actual cut misses the midpoint by $o(1)$, change $o(n)$ load-2 columns to load 3 or conversely, and complement on the other side. This achieves the exact required mass and preserves the diagonal test. The entropy changes by $o(1)$.
+
+\lead{Integrality.} Take even $K$ and choose $n$ in $[2^K,2^{K+1}-2]$. Require divisibility by a fixed constant times $K\binom K5\binom K{22}$. Choose the constant to clear both block fractions and the finitely many rational denominators on page 3. Include an extra factor $B=\mathrm{lcm}(1,\ldots,22)$. Each quota and each load multiplicity, including any midpoint adjustment, is now a multiple of $B$. On each side, pack columns of load $i$ in bundles of $B/i$ columns to fill quotas exactly. Assign the remaining labels to ordinary slots in their prescribed groups. Such $n$ exist for all large $K$ since the divisor grows polynomially.
+
+\newpage
+\sect{3}{The unavoidable cut and a matching schedule}
+Each path from $(0,0)$ to $(1,1)$ has a discrete cut within $o(1)$ of the indicated crossing. By continuity the lower bound also holds for steps of $o(K)$ groups.
+
+ \lead{One deferred size.} If 5 is deferred, use the crossing $x=1/2$. If 22 is deferred, use $3x+y=21/25$. For $t\ge1/b$ take $\pi_i\propto w^{i-1}$ at
+\[
+ w\in\{0,1/2,2/3,3/4,4/5,5/6,6/7,7/8,9/10,19/20,1\}.
+\]
+Use a point mass at one for $w=0$. Interpolate consecutive distributions in their mean $bt$. Entropy lies above the chords. For $t$ a multiple of $1/K$, denominators divide a fixed constant times $K$. In \emph{other\_cases.py}, subdividing the lines into 6 and 72 intervals, respectively, gives $M+L>0.933$. Use the smaller endpoint entropy on each argument range, the minimum length of each region and the monotone column bound at minimum $t$. Deferring both also costs more than $0.933$ by page 2.
+
+\lead{Neither size deferred.} Here $U=P(1-x)^4$, $V=Q(1-y)^{21}$. For $x>y$ the mask rate becomes
+\[
+ M(x,y)=(1-x)H(U+V)+(x-y)H(V).
+\]
+There is a stationary point $(x_*,y_*)$ in the square of radius $10^{-16}$ in the maximum norm about $(0.07254683545559472,0.05440050877354535)$. Set $D_*=M(x_*,y_*)$. For $B=\bigl(\begin{smallmatrix}.0973&-.0733\\-.0733&.0355\end{smallmatrix}\bigr)$ the map $z\mapsto z-B\nabla M(z)$ displaces the center less than half the radius and has absolute Jacobian row sums below $1/2$ throughout. It contracts the square into itself and $B$ is invertible.
+
+\lead{Lower bound.} Every path crosses $y=y_*-\tfrac7{18}(x-x_*)$ up to $o(1)$. On this line for $.071\le x\le .074$ the directional second derivative along $(1,-7/18)$ is positive. Elsewhere on the line in the unit square $M>D_*$, using the full formula on page 1. Thus $M$ is minimized there at the stationary point. Continuity handles discrete steps in all four cases.
+
+\lead{Upper bound.} Use a common order. Advance size 5 alone to $x_*$, then 22 alone to $x_*$, then both together. Round breakpoints to the nearest group. For any class, independent uniform keys on groups give an order whose region sizes and exposed slot counts follow their expectations up to $o(n)$ rows, simultaneously. Changing one key affects $O(n/K)$ slots because block sizes are bounded. The variance of a normalized count is $O(1/K)$. Chebyshev's inequality on a grid of $O(K^{1/4})$ points with tolerance $K^{-1/4}$ gives positive probability of success. Between points only $o(K)$ groups change. Concavity bounds the total mask entropy in each region by its size times the entropy of its average density.
+
+ In the first sweep, bound the visited groups by one bit per row. The other groups have exposure at most $P(1-(1-x_*)^4)<1/2$, so the rate is at most $x_*+H(P(1-(1-x_*)^4))<D_*$. Once $y\ge .068$, at most $1-y\le .932$ of the groups are unfinished. For $x=x_*$ and $0\le y\le .068$, the expected remaining fractions per group in the last and middle regions are $U'+V'$ and $V'$ with $U'\ge U,V'\ge V$, since repeated groups only reduce exposure. Here $U+V>1/2$ and
+\[
+ (1-x_*)H'(U+V)+(x_*-y)H'(V)<0 .
+\]
+Thus both partial derivatives with respect to $U,V$ are negative. Concavity bounds the rate above by $M(x_*,y)$, even if the two actual fractions increase. Its second derivative in $y$ is negative on $[.053,.056]$ and its value is below $D_*$ elsewhere on this sweep. The maximum is $D_*$. Masks suffice without deferrals since, for a fixed set of used rows, any prefix can be combined with any complementary suffix. Partial stages add $o(n)$ bits.
+
+
+\hfill$\square$
+\vfill
+\thinrule\vspace{5pt}
+{\fontsize{9.6}{11.7}\selectfont\color{quiet}
+\lead{Numerical checks.} The script \emph{saddle.py} uses outward rounding at $10^{-24}$ and the odd logarithm series through degree 59. The line and vertical sweep use 7,955 and 540 interval cells. It bounds $2^{D_*}$ between $1.909163689529$ and $1.909163689530$. The script \emph{other\_cases.py} checks the deferred cases with rational lower bounds. These checks cover the numerical inequalities. The combinatorial argument remains under review.\par}
+\end{document}

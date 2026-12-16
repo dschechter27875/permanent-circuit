@@ -1,0 +1,7 @@
+PASS through n 1 {'joins': 2, 'profiles': 4, 'paddings': 2, 'matrices': 4}
+PASS through n 2 {'joins': 8, 'profiles': 12, 'paddings': 8, 'matrices': 8}
+PASS through n 3 {'joins': 29, 'profiles': 36, 'paddings': 18, 'matrices': 16}
+PASS through n 4 {'joins': 285, 'profiles': 96, 'paddings': 74, 'matrices': 28}
+PASS through n 5 {'joins': 2221, 'profiles': 180, 'paddings': 220, 'matrices': 40}
+PASS through n 6 {'joins': 20558, 'profiles': 312, 'paddings': 524, 'matrices': 52}
+PASS through n 7 {'joins': 55048, 'profiles': 492, 'paddings': 1315, 'matrices': 64}

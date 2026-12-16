@@ -1,0 +1,5 @@
+PASS 2 delta 8/25 forms 23 endpoints 4232 upper rounded up in billionths 910260363
+PASS 3 delta 7/50 forms 21 endpoints 3864 upper rounded up in billionths 909901985
+PASS 5 delta 43/1000 forms 18 endpoints 3312 upper rounded up in billionths 910392309
+PASS 7 delta 6/625 forms 20 endpoints 3680 upper rounded up in billionths 910667256
+PASS two profile rates below .910726, base below 1.879992

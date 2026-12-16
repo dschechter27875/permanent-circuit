@@ -1,0 +1,4 @@
+'Permanent.Occupancy.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Occupancy.geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Occupancy.normalize' depends on axioms: [propext]
+'Permanent.Occupancy.top' depends on axioms: [propext, Classical.choice, Quot.sound]

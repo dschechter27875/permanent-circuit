@@ -1,0 +1,6 @@
+PASS v 1/49 upper Z 343/300 fee 1/8 strict base below 46493/25000
+PASS v 1/49 upper Z 314533/274400 fee 911/7200 strict base below 9397/5000
+PASS v 1/56 upper Z 3584/3135 fee 889/7200 strict base below 9397/5000
+PASS v 1/49 upper Z 343/300 fee 1277/10000 strict base below 234999/125000
+PASS finite charge checks
+PASS 300 crossing examples including shared columns

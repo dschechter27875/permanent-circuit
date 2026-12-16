@@ -1,0 +1,5 @@
+PASS prime 2 cells 11708 upper in billionths 910268321
+PASS prime 3 cells 11708 upper in billionths 909917679
+PASS prime 5 cells 11708 upper in billionths 910400693
+PASS prime 7 cells 11708 upper in billionths 910679945
+PASS 32 direct modular examples, skipped 4 partition occurrences

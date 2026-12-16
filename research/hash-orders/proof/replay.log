@@ -1,0 +1,409 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+[1/107] Permanent.Data
+[2/107] LinearBase
+[3/107] WitnessArith
+[4/107] Analysis.Algebra
+[5/107] Analysis.Elimination
+[6/107] Permanent.Sequential
+[7/107] Analysis.Recover
+[8/107] LinearDual
+'Permanent.Linear.Trace.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+[9/107] Permanent.Compute
+[10/107] Permanent.Choice
+[11/107] Analysis.Counting
+[12/107] Analysis.Logs
+[13/107] Analysis.Moments
+[14/107] Analysis.Bins
+[15/107] Analysis.GroupOrder
+[16/107] Permanent.Geometry
+[17/107] Analysis.Intervals
+[18/107] Analysis.Bridge
+[19/107] Analysis.Paper
+[20/107] Analysis.Charges
+[21/107] Analysis.Boundary
+[22/107] Analysis.Width
+[23/107] Analysis.Joint
+[24/107] Analysis.Partitions
+[25/107] Analysis.Result
+[26/107] Analysis.Fibers
+[27/107] Analysis.StateBound
+[28/107] Analysis.Grid
+[29/107] Analysis.Margin
+[30/107] Analysis.Inside
+[31/107] Analysis.SequentialRule
+[32/107] Analysis.Encoding
+[33/107] Analysis.Sweeps
+[34/107] Analysis.Cancel
+[35/107] Analysis.Expansion
+[36/107] Analysis.Cutoff
+[37/107] Analysis.Adaptive
+[38/107] Permanent.FastCheck
+[39/107] Analysis.NewBase
+[40/107] RuntimeBridge
+'Permanent.RuntimeAudit.roundedFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RuntimeAudit.aggregate' depends on axioms: [propext, Classical.choice, Quot.sound]
+[41/107] RuntimeProgress
+'Permanent.MergePass.sweepVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.MergePass.loadsDown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.MergePass.runOps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.MergePass.costedRecovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.MergePass.permanentPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.MergePass.manyPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.StageBudget.distinctSizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.StageBudget.convolutionOps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.StageBudget.weightedMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.StageBudget.sublinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.StageBudget.codedStages' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.JoinTables.domainBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.JoinTables.withLast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.JoinTables.combinePadded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.JoinTables.mergeFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+[42/107] PeakCheck
+'Permanent.TierPeak.simultaneousCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.frontPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.finitePeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.eventualLoad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.gridPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.fromForward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.initialDominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.fromChecks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.representedOfLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.encodeBins' depends on axioms: [propext, Quot.sound]
+'Permanent.TierPeak.pairedGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.TierPeak.gridMergeFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+[43/107] RankCheck
+'Permanent.RankPeak.prefixCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.changeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.bothNear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.fixedWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.largeEnough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.fixedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RankPeak.fixedMergeFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+[44/107] PrefixCheck
+'Permanent.PrefixBound.allFrames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PrefixBound.realMasks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PrefixBound.visitFrame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PrefixBound.terminalFrame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PrefixBound.prefixPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+[45/107] GateCheck
+'Permanent.PassCost.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PassCost.scatter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PassCost.expandBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PassCost.joinBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.PassCost.programBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[46/107] FeeCheck
+'Permanent.FeeCheck.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.FeeCheck.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.FeeCheck.selectProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.FeeCheck.pricedProgram' depends on axioms: [propext, Classical.choice, Quot.sound]
+[47/107] ChordCheck
+'Permanent.FeeCheck.revisit_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.FeeCheck.chordAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.FeeCheck.endpointsToProgram' depends on axioms: [propext, Classical.choice, Quot.sound]
+[48/107] HistoryCheck
+'Permanent.History.startCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.History.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.History.resetInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.History.resetCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.History.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.History.tableStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+[49/107] WitnessReal
+'Permanent.Exact.checkedLegal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+[50/107] OrderProof
+'Permanent.RunOrder.labelsDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.uniqueOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.align' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.stepPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+[51/107] WitnessSpan
+'Permanent.Exact.geo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.secondPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+[52/107] WitnessCover
+'Permanent.Exact.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.interpCoords' depends on axioms: [propext, Classical.choice, Quot.sound]
+[53/107] MoveProof
+'Permanent.RunOrder.localCostAndValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.allowAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.characterize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.oneHistory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[54/107] WitnessFee
+'Permanent.Exact.feeBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[55/107] TableValue
+'Permanent.RunOrder.expandSweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.finalKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.tableValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.cellValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+[56/107] WitnessSelect
+'Permanent.Exact.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.endSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+[57/107] SidePair
+'Permanent.RunOrder.keyFits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.complementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.fullPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+[58/107] WitnessRules
+'Permanent.Exact.priced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.chargeSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Exact.obtainChecks' depends on axioms: [propext, Classical.choice, Quot.sound]
+[59/107] JoinedValue
+'Permanent.RunOrder.readyOfTemplate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.joinedValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+[60/107] QuotaCheck
+'Permanent.RunOrder.prefixCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.pruned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.RunOrder.completedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+[61/107] SlotPlan
+'Permanent.ActualPlan.ofMatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.prefixMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.sameOwner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.sameTier' depends on axioms: [propext, Classical.choice, Quot.sound]
+[62/107] ChoosePlan
+'Permanent.ActualPlan.chooseRanks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.sortedExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.terminalEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+[63/107] RowPlan
+'Permanent.ActualPlan.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.quotaLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.rowMatches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.layoutRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+[64/107] TagPlan
+'Permanent.ActualPlan.supportSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.encodable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.decodeCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.labelInj' depends on axioms: [propext, Classical.choice, Quot.sound]
+[65/107] VisitPlan
+'Permanent.ActualPlan.clockCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.exactMark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.stepVisit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.allPrefixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+[66/107] SharedPlan
+'Permanent.ActualPlan.allCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.sharedResult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.buildBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.sharedBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[67/107] TestBook
+'Permanent.Exact.numeric' depends on axioms: [propext, Lean.ofReduceBool, Quot.sound]
+[68/107] PairPlan
+'Permanent.ActualPlan.jointEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.costBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.joinLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.runPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+[69/107] CertifiedPlan
+'Permanent.ActualPlan.Certified.findPlans' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.ActualPlan.Certified.profileOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.Certified.allClasses' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+Permanent.ActualPlan.Certified.allClasses :
+  ∃ N,
+    ∀ n ≥ N, ∃ pick, Permanent.ActualPlan.Certified.FirstOnRows pick ∧ ∃ P, Permanent.ActualPlan.Certified.Across pick P
+[70/107] CompletionPlan
+'Permanent.Finish.interpretation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.completes' depends on axioms: [propext, Classical.choice, Quot.sound]
+[71/107] MarkedPlan
+'Permanent.Finish.coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.markedClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+[72/107] MatrixPlan
+'Permanent.Finish.applyMatrix' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Finish.aggregateMatrix' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Finish.aggregateMatrix :
+  ∃ N, ∀ n ≥ N, ∃ pick, Permanent.ActualPlan.Certified.FirstOnRows pick ∧ ∃ P, Permanent.Finish.matrixClaim pick P
+[73/107] SplitPlan
+'Permanent.Finish.oneSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.matchedUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+[74/107] LedgerPlan
+'Permanent.Finish.setupFits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.fixedCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Finish.verifiedBudget' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Finish.verifiedBudget :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ pick,
+        Permanent.ActualPlan.Certified.FirstOnRows pick ∧
+          ∃ P,
+            Permanent.Finish.matrixClaim pick P ∧
+              ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+                ↑(∑ z, Permanent.Finish.allocated pick P A z) ≤ (1924555044 / 1000000000) ^ n
+[75/107] PeakOrder
+'Permanent.ActualPlan.Search.minimizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.Search.searchBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.ActualPlan.Search.prefixBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+[76/107] RunBest
+'Permanent.ActualPlan.Search.anyDone' depends on axioms: [propext, Classical.choice, Quot.sound]
+[77/107] SelectedOrder
+'Permanent.ActualPlan.Search.bestForEveryPartition' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+Permanent.ActualPlan.Search.bestForEveryPartition :
+  ∃ N,
+    ∀ n ≥ N,
+      ∀ (b : Fin n → Fin n),
+        ∃ j,
+          ∑ i, Permanent.ActualPlan.Certified.raw j (Permanent.ActualPlan.profile b i) < 0 ∧
+            (∀ k < j, 0 ≤ ∑ i, Permanent.ActualPlan.Certified.raw k (Permanent.ActualPlan.profile b i)) ∧
+              Permanent.ActualPlan.Search.Winners b (Permanent.ActualPlan.Certified.rules j)
+[78/107] SearchBudget
+'Permanent.ActualPlan.Search.canChoose' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.ActualPlan.Search.searchedBudget' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Quot.sound]
+Permanent.ActualPlan.Search.searchedBudget :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ pick,
+        Permanent.ActualPlan.Certified.FirstOnRows pick ∧
+          Nonempty (Permanent.ActualPlan.Search.Menu pick) ∧
+            ∀ (make : Permanent.ActualPlan.Search.Menu pick)
+              (ord : Permanent.Finish.Cl pick → Equiv.Perm (Permanent.PrefixBound.G n)),
+              (∀ (z : Permanent.Finish.Cl pick), Permanent.ActualPlan.Search.Lowest pick make z (ord z)) →
+                ∃ P,
+                  Permanent.ActualPlan.Search.followsOrder pick make ord P ∧
+                    Permanent.Finish.matrixClaim pick P ∧
+                      ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+                        ↑(∑ z, Permanent.Finish.allocated pick P A z) ≤ (1924555044 / 1000000000) ^ n
+[79/107] FiberIndex
+[80/107] TaskIndex
+[81/107] PlanIndex
+[82/107] ReverseIndex
+[83/107] ForwardIndex
+[84/107] TermIndex
+[85/107] SourceWeight
+[86/107] PermanentValue
+'Permanent.Finish.Reindex.permanentValue' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Finish.Reindex.permanentValue {R : Type} [CommRing R] {n : ℕ} (A : Matrix (Fin n) (Fin n) R)
+  (pick : Permanent.ActualPlan.Picking n) (P : Permanent.ActualPlan.Certified.Plans pick)
+  (sel : Permanent.ActualPlan.Certified.FirstOnRows pick) : Permanent.Finish.expandedSum pick P A = A.permanent
+[87/107] ExplicitLDL
+'Permanent.Explicit.builds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Explicit.explicitMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+[88/107] LinearLD
+[89/107] ExplicitJoin
+'Permanent.Explicit.joinedLD' depends on axioms: [propext, Classical.choice, Quot.sound]
+[90/107] CheckedRun
+'Permanent.Explicit.executeValue' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Explicit.executeOps' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Explicit.computes' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Explicit.valueAndBudget' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Explicit.minimumValueAndBudget' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Explicit.valueAndBudget :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ pick,
+        Permanent.ActualPlan.Certified.FirstOnRows pick ∧
+          ∃ P,
+            ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+              (Permanent.Explicit.run pick P A).val = A.permanent ∧
+                ↑(Permanent.Explicit.run pick P A).ops ≤ (1924555044 / 1000000000) ^ n
+[91/107] MarkerBox
+[92/107] MarkerOps
+'Permanent.Arrays.chargedProduct' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Arrays.targetPresent' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+[93/107] GateTrace
+[94/107] GateLift
+'Permanent.Gates.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+[95/107] GateTable
+'Permanent.Gates.sharedGates' depends on axioms: [propext, Classical.choice, Quot.sound]
+[96/107] GateJoin
+'Permanent.Gates.payJoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+[97/107] GateFactor
+'Permanent.Gates.payLD' depends on axioms: [propext, Classical.choice, Quot.sound]
+[98/107] GateSetup
+'Permanent.Gates.payMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Gates.payConstants' depends on axioms: [propext, Classical.choice, Quot.sound]
+[99/107] GateClass
+'Permanent.Gates.payClass' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+[100/107] GateEnd
+'Permanent.Gates.produced' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Gates.compiledRun' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Permanent.Gates.gateBound' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Gates.gateBound :
+  ∃ N,
+    ∀ n ≥ N,
+      ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+        ∃ k, Permanent.Gates.Can (Permanent.Gates.inputSet A) k A.permanent ∧ ↑k ≤ (1924555044 / 1000000000) ^ n
+[101/107] CircuitList
+'Permanent.Gates.fromTrace' depends on axioms: [propext, Quot.sound]
+[102/107] LinearLift
+'Permanent.Linear.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+[103/107] LinearTable
+[104/107] UniversalCircuit
+'Permanent.Gates.freeVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Gates.mapCircuit' depends on axioms: [propext]
+'Permanent.Gates.universalCircuit' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Gates.universalCircuit :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ C,
+        ↑C.code.size ≤ (1924555044 / 1000000000) ^ n ∧
+          ∀ (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R), C.eval A = A.permanent
+[105/107] LinearJoin
+[106/107] LinearMoment
+[107/107] LinearEnd
+PASS. 107/107 modules including Permanent.Gates.universalCircuit.
+Checking Family
+'Permanent.Gates.directCircuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Permanent.Gates.permanentFamily' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Gates.permanentFamily :
+  ∃ C,
+    (∀ (n : ℕ) (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R), (C n).eval A = ∑ σ, ∏ i, A (σ i) i) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, ↑(C n).code.size ≤ (1924555044 / 1000000000) ^ n) ∧
+        (fun n => ↑(C n).code.size) =O[Filter.atTop] fun n => (192456 / 100000) ^ n
+Checking TrustAudit
+Full axiom list for permanentFamily: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+Direct use of Lean.ofReduceBool: Permanent.Exact.numeric._proof_1 : Permanent.Exact.accept Permanent.Exact.witness =
+  true
+Checking BranchList
+Checking BranchPaths
+Checking BranchRate
+Checking BranchPrice
+Checking BranchCap
+Checking BranchFamily
+'Permanent.ABP.permanentABP' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.ABP.permanentABP :
+  ∃ C,
+    (∀ (n : ℕ) (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+        Permanent.ABP.sumPaths A (C n).paths = ∑ σ, ∏ i, A (σ i) i) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, ↑(C n).size ≤ 2 ^ (944517640254 / 1000000000000 * ↑n)) ∧
+        (∀ᶠ (n : ℕ) in Filter.atTop, ↑(C n).size ≤ (1924545315 / 1000000000) ^ n) ∧
+          (fun n => ↑(C n).size) =O[Filter.atTop] fun n => (192456 / 100000) ^ n
+Checking BranchAudit
+Full axiom list for permanentABP: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+Direct use of Lean.ofReduceBool: Permanent.Exact.numeric._proof_1 : Permanent.Exact.accept Permanent.Exact.witness =
+  true
+Checking DetFrame
+Checking DetFamily
+'Permanent.Projection.permanentProjection' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.Projection.permanentProjection :
+  ∃ m D,
+    (∀ (n : ℕ) (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+        (Permanent.Projection.realize A (D n)).det = ∑ σ, ∏ i, A (σ i) i) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, ↑(m n) ≤ (1924545315 / 1000000000) ^ n) ∧
+        (fun n => ↑(m n)) =O[Filter.atTop] fun n => (192456 / 100000) ^ n
+Checking SharpRate
+'Permanent.ABP.bothFamilies' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Permanent.ABP.bothFamilies :
+  ∃ C m D,
+    (∀ (n : ℕ) (R : Type) [inst : CommRing R] (A : Matrix (Fin n) (Fin n) R),
+        Permanent.ABP.sumPaths A (C n).paths = A.permanent ∧ (Permanent.Projection.realize A (D n)).det = A.permanent) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, ↑(C n).size ≤ Permanent.ABP.charge n ∧ ↑(m n) ≤ Permanent.ABP.charge n) ∧
+        (∀ (ε : ℝ),
+            0 < ε → ∀ᶠ (n : ℕ) in Filter.atTop, max ↑(C n).size ↑(m n) ≤ 2 ^ ((Permanent.ABP.limitingRate + ε) * ↑n)) ∧
+          ∀ᶠ (n : ℕ) in Filter.atTop, max ↑(C n).size ↑(m n) ≤ (1924545315 / 1000000000) ^ n
+Checking CombinedAudit
+Full axiom list for bothFamilies: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+Direct use of Lean.ofReduceBool: Permanent.Exact.numeric._proof_1 : Permanent.Exact.accept Permanent.Exact.witness =
+  true
+Replaying 1737 project declarations in combined proof outside TestBook from 120 supplied modules
+PASS kernel replay of Permanent.ABP.permanentABP
+PASS kernel replay of Permanent.Projection.permanentProjection
+PASS kernel replay of Permanent.ABP.bothFamilies
+PASS. 120 local modules including permanentABP, permanentProjection and bothFamilies.

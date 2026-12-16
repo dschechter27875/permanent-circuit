@@ -1,0 +1,104 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.88in,top=.74in,bottom=.76in,footskip=.35in]{geometry}
+\usepackage{mathpazo,amsmath,amssymb,booktabs,xcolor,tikz,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Permanents of sparse matrices plus a factored term}}
+\definecolor{ink}{HTML}{17354A}\definecolor{teal}{HTML}{00685E}
+\definecolor{muted}{HTML}{4D6174}\definecolor{light}{HTML}{E8F4F1}
+\definecolor{warm}{HTML}{AD4A22}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Permanent computation\enspace /\enspace Draft for mathematical review}
+\fancyfoot[R]{\sffamily\small\color{muted}\thepage\enspace /\enspace 3}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topper}[2]{{\small\sffamily\bfseries\color{teal}#1\hfill\color{muted}14 DECEMBER 2026\par}
+\vspace{2pt}{\color{teal}\hrule height .8pt}\vspace{10pt}
+{\color{ink}\fontsize{19}{22}\selectfont\bfseries #2\par}\vspace{2pt}}
+\newcommand{\lead}[1]{{\bfseries\color{teal}#1}}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\plus}[1]{[#1]_+}
+\newcommand{\ee}{\mathcal H}
+\newcommand{\botnote}[1]{\vfill{\color{muted}\hrule height .4pt}\vspace{4pt}{\small\color{muted}#1\par}}
+\begin{document}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\topper{01\quad /\quad PROPOSED EXTENSION}{Permanents of sparse matrices plus a factored term}
+\panel{\lead{Claim for review.} Let $R$ be any commutative ring with identity. Given a support pattern of size $m$ for $S\in R^{n\times n}$ and factors $U,V\in R^{n\times r}$, one can compute
+\[
+  \per(S+UV^{\mathsf T})\quad\text{in}\quad 2^{o(n)}\text{ ring operations}
+\]
+if $\log_2(2+m/n)=o(\sqrt{\log_2 n})$ and $r=o(n)$. The circuit uses $+,-,\times,0,1$ and depends only on the pattern and dimensions.}
+
+\lead{Scope.} The entries of $S$ may vanish even on the specified pattern. Finding a decomposition is outside the claim. For example, the pattern may have $n\log^3 n$ entries and the factors may have $\lfloor n/\log n\rfloor$ columns. Their sum can have no zero entries. This gives no bound of this form for an arbitrary dense matrix.
+
+\lead{Starting point.} O'Donnell's exposition [1] analyzes rational matrices of bounded row and column degree. The proof below follows its cube construction. We vary the degree and the error tolerance together, carry a supplied factored term throughout, and work integrally. All logarithms below are binary. It suffices to treat large $n$.
+
+\lead{1.\quad Reduce high degrees.} Write $L=\lceil\log n\rceil$, $\mu=\max(1,\lceil m/n\rceil)$ and $\Delta=\mu L$. Take all entries of $S$ in rows of degree above $\Delta$, then all remaining entries in columns of original degree above $\Delta$. Each such row or column is an outer product with a coordinate vector. At most $2m/\Delta\le 2n/L$ factors are added. Thus the input is $S_0+U_0V_0^{\mathsf T}$, with maximum pattern degree $\Delta$ in $S_0$ and at most $r+2n/L$ factors.
+
+\lead{2.\quad Label the support.} Use
+\[
+ q=16\Delta L,\quad b=\lceil\log q\rceil,\quad
+ \ell=\left\lceil\log_q(16\Delta\sqrt n)\right\rceil,\quad Q=q^\ell .
+\]
+Here $b=o(\sqrt L)$, $\ell=\Theta(L/b)$ and $16\Delta\sqrt n\le Q<16q\Delta\sqrt n\le n$ eventually. Assign each row and column a word in $[q]^\ell$. Each word may occur at most $D=\lceil 2n/Q\rceil$ times per side. Give rows sharing a column distinct words. Fewer than $Q/2$ words are full and at most $\Delta^2=o(Q)$ conflict at each row.
+
+Assign columns greedily. Avoid a previously used ordered pair of endpoint words on any edge. This excludes at most $\Delta^2D\le Q/4$ words, since each neighboring row word has at most $\Delta D$ prior partners. Forbid agreement with a neighbor in any coordinate, excluding at most $\Delta\ell Q/q\le Q/4$ more. Fewer than $Q/2$ words are full. Thus each edge has a unique ordered pair of words differing everywhere. A fixed symbol in a fixed position occurs at most $DQ/q\le 3n/q$ times on either side.
+\par\lead{Quantitative example.} If $m\le n(\log n)^C$ for a fixed $C$ and $r\le n/\log n$, then $b=O_C(\log L)$. In Step 7 the number of orders per node is $H=O_C(n\log L/\sqrt{L})$. The structured part in Step 6 costs $2^{O(n\log L/L)}$, so the full bound is
+\[
+  2^{O_C(n(\log\log n)^2/\sqrt{\log n})}.
+\]
+This allows many more than a constant number of specified entries per row, with no degree bound imposed on the pattern.
+
+\botnote{The structural steps adapt [1, Sections 2--6]. This proof draft makes no claim of novelty or Lean verification. The earlier adaptive two-table running-time estimate is not used.}
+
+\newpage
+\topper{02\quad /\quad INTEGRAL DEFORMATION}{Making the interpolation work over every ring}
+\lead{3.\quad Encode the support.} Index coordinates by all ordered pairs of words differing everywhere. Group pairs by their unordered symbol pair at each position. Each group is a Boolean cube of dimension $\ell$, whose bits select the orientations. There are $M=(q(q-1))^\ell\le Q^2\le256nq^4$ coordinates. On one cube let $X_j$ flip bit $j$ and let $F=\prod_j X_j$ reverse every bit.
+
+For an edge $(u,v)$ with word pair $(a,c)$, put its weight at $P_{u,(a,c)}$ and put $1$ at $W_{(c,a),v}$. All other entries are zero. With $\mathcal D(K)$ denoting one copy of $K$ per cube on the diagonal,
+\[
+ S_0=P\mathcal D(F)W .
+\]
+If $K$ preserves bit $i$, then $P\mathcal D(K)W$ has corresponding diagonal blocks of size at most $3n/q$ on each side. Indeed, a nonzero contribution requires the row and column labels to have the same $i$th symbol. Blocks may be rectangular.
+
+\lead{4.\quad Interpolate parity with integer coefficients.} Set $w=\lceil\sqrt{8\ell b}\rceil$, $a=\lfloor\ell/2\rfloor-w$ and $d=2w+1$. Eventually $0<a$ and $a+d\le\ell$, since $b/\ell=o(1)$. For commuting indeterminates $Y_j$, let $e_j$ be the elementary symmetric polynomial of degree $j$, including $e_0=1$. Put
+\[
+ f(Y)=(-1)^a\sum_{k=0}^d\sum_{j=0}^k
+ (-1)^k2^{k-j}\binom{-a}{k-j}e_j(1-Y_1,\ldots,1-Y_\ell).
+\]
+The negative upper binomial is integral by $\binom{-a}{i}=(-1)^i\binom{a+i-1}{i}$. If $Y$ is a sign vector with $h$ minus signs, the symmetric polynomial in the sum is $2^j\binom hj$. Vandermonde's identity gives
+\[
+ f(Y)=(-1)^a\sum_{k=0}^d(-2)^k\binom{h-a}{k}=(-1)^h
+ \quad(a\le h\le a+d).
+\]
+In the rational Walsh basis the $X_j$ are simultaneously diagonal with all sign patterns. Hence the integer matrix $E=F-f(X)$ has rational rank at most $\epsilon 2^\ell$, where Hoeffding's inequality gives $\epsilon=2\exp(-2w^2/\ell)\le 2q^{-16}$. By integer Smith form [2], $E$ factors over $\Z$ with precisely its rational rank as inner dimension. This fixed factorization survives base change to every $R$, including characteristic two. The Walsh basis is used only to prove the rank estimate.
+
+\lead{5.\quad Choose nodes with invertible differences.} Pick distinct primes $p,p'>\ell$ of size $O(\ell)$ and work in $R'=R[z]/(\Phi_{pp'}(z))$. The monic cyclotomic polynomial makes this a free $R$-module of rank $O(\ell^2)$. Set $t_i=z^i$ for $1\le i\le\ell$. Each is a unit since $z^{pp'}=1$. For $0<|k|<\ell$, $z^k$ satisfies the same cyclotomic polynomial by coprimality. Since $\Phi_{pp'}(1)=1$, the polynomial $(1-\Phi_{pp'}(x))/(1-x)$ gives an explicit inverse of $1-z^k$ at $x=z^k$. Thus all node differences are units.
+\botnote{All inverses here are fixed integer polynomials in $z$. The construction uses no division by an input value, a factorial, or 2 in the input ring.}
+\newpage
+\topper{03\quad /\quad RECOVERY AND COST}{Bounding the work at the special points}
+\lead{6.\quad Evaluate structured matrices.} Write $X(t)_j=(1-t\,t_j^{-1})X_j$ and set
+\[
+ A(t)=P\mathcal D\big(f(X(t))+E\big)W+U_0V_0^{\mathsf T}.
+\]
+Then $A(0)$ is the input and $\deg A(t)\le d=O(\sqrt L)$. At $t=t_i$ the $i$th flip disappears from $f$, so the term from $f$ is block diagonal. The correction $P\mathcal D(E)W$ has a supplied factorization of width at most $\epsilon M\le512n/q^{12}$. Therefore every square submatrix of $A(t_i)$ is block diagonal plus a factored term, with maximum block side $s$ and factor width $k$ bounded by
+\[
+ s\le 3n/q=o(n),\qquad k\le r+2n/L+512n/q^{12}=o(n).
+\]
+In each block choose equally many left and right vertices to match internally. Compute their block permanent by subset dynamic programming. Give each remaining endpoint a color from $1$ to $k$ and pay the corresponding entry of its factor. Compute the two vectors of color counts by adding one endpoint at a time. Convolve the tables over blocks. For final left and right counts $\nu,\xi$, keep only $\nu=\xi$ and multiply by $\prod_j\nu_j!$ to count bijections within colors. This is the expansion of each matching by the source of each edge. It handles zero width by requiring all vertices matched internally.
+
+Each count vector has total at most $n$, hence at most $B=\binom{n+k}{k}$ possibilities. Even direct table convolution costs only $\mathrm{poly}(n)2^{O(s)}B^4$ overall. Since $\log B=O(k\log(e(1+n/k)))=o(n)$ when $0<k=o(n)$, every required submatrix permanent costs $2^{o(n)}$.
+
+\lead{7.\quad Reconstruct without ordinary derivatives.} Let $H=\lfloor nd/\ell\rfloor+1=o(n)$ and $G(t)=\per A(t)$. Compute $G(t_i+x)$ modulo $x^H$. Write $D_i(x)=A(t_i+x)-A(t_i)$. For each pair of index sets $I,J$ of equal size $j<H$, add
+\[
+ \per\big(A(t_i)[I^c,J^c]\big)\,\per\big(D_i(x)[I,J]\big)\pmod{x^H}.
+\]
+The expansion is exact because every entry of $D_i$ is divisible by $x$. The second permanent takes $2^{O(j)}\mathrm{poly}(n)$ operations. The extra factor $\sum_{j<H}\binom nj^2 2^{O(j)}$ is $2^{o(n)}$.
+
+The ideals generated by $(t-t_i)^H$ are pairwise comaximal. Their monic product has degree $\ell H>nd$, so the residues recover $G$ uniquely. For node $i$, multiply the other factors and invert that product locally by a truncated geometric series using its known unit constant. This implements the Chinese remainder theorem with polynomial overhead. Return the constant coordinate of $G(0)$ in $R'$. The construction has polynomial setup cost. Indeed $M$ and $2^\ell$ are polynomial in $n$. One computes the elementary symmetric matrices by multiplying the linear factors $\prod_j(I+y(I-X(t)_j))$ and taking coefficients of $y$. The integer entries of $E$ have polynomial bit length by its formula, as do the Smith form multipliers by [2]. Reduction in the free basis costs polynomially many ring operations. \hfill$\square$
+\botnote{[1] R. O'Donnell, \href{https://www.cs.cmu.edu/~odonnell/some_eth_false_exposition.pdf}{\emph{Some exposition of The Exponential Time Hypothesis Is False}}, 30 October 2026, especially Lemma 2.1, Proposition 3.2 and Sections 4--6.\\
+{}[2] R. Kannan and A. Bachem, \href{https://doi.org/10.1137/0208040}{\emph{Polynomial Algorithms for Computing the Smith and Hermite Normal Forms of an Integer Matrix}}, SIAM J. Comput. 8 (1979), 499--507.}
+\end{document}

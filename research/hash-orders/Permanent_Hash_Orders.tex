@@ -1,0 +1,321 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,charter,helvet,courier,microtype,booktabs,array}
+\usepackage[margin=.95in,top=.88in,bottom=.95in,footskip=.44in]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The permanent over rings | Pricing and hash orders},pdfauthor={Research notes for David Schechter}}
+\definecolor{ink}{HTML}{222622}\definecolor{pine}{HTML}{146357}\definecolor{muted}{HTML}{5C645E}\definecolor{hair}{HTML}{C2D2CC}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Permanent over rings \enspace / \enspace Research notes for David Schechter}
+\fancyfoot[R]{\sffamily\small\color{muted}15 December 2026 \enspace / \enspace \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\titlebar}[2]{{\color{pine}\sffamily\small\bfseries #1}\par\vspace{1pt}{\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}{\color{hair}\hrule}\vspace{6pt}}
+\newcommand{\lead}[1]{\textbf{\color{pine}#1}}
+\newcommand{\aside}[1]{\par\vfill{\color{hair}\hrule}\vspace{6pt}{\small\color{muted}#1\par}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bb}{\mathcal{B}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\bet}{1.924545315}
+\newcommand{\D}{0.944517640}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\capn}{\mathcal{N}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\HH}{\mathcal H}
+\linespread{1.047}\begin{document}\color{ink}
+\titlebar{01\quad RESEARCH NOTE \quad / \quad THE PERMANENT}{A smaller certificate and a list of row orders}
+\lead{Main result.} For every $n$ there is an algebraic branching program $P_n$ and a square matrix $B_n$ of dimension $m_n$, both fixed before the choice of commutative ring with identity $R$ and $A\in R^{n\times n}$, with
+\[
+  \operatorname{pathsum}(P_n,A)=\det B_n(A)=\per A .
+\]
+Edges carry $1,-1$ or input entries. Matrix positions may also carry zero. Write $s_n$ for the number of vertices plus edges. The formal size charges both incoming edge slots even when one is empty. The updated two-table argument gives
+\[
+ \boxed{\quad\max(s_n,m_n)\ \le\ \bet^{\,n}\qquad\text{for all sufficiently large } n.\quad}
+\]
+More precisely, for every fixed $\epsilon>0$ the same families eventually satisfy $\max(s_n,m_n)\le 2^{(0.94451764025+\epsilon)n}$. The exponent is linear in $n$. The statement measures size and gives no practical speed guarantee.
+
+\begingroup\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Two-table version & Rules & Limiting rate bound & Decimal base\\
+\midrule
+Repository revision \code{c733d68} &326&0.94452493325&1.924555043\\
+Previous comparison &326&0.94452492925&1.924555038\\
+Repriced schedule certificate &272&0.94451764025&1.924545315\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\lead{What changed.} An earlier schedule's failure gives a linear inequality about the profile. Reoptimizing the multipliers at each endpoint made it possible to drop rules that no longer contributed to the proof. The updated witness passes $5{,}411{,}120$ endpoint tests. This changes the bound by $0.000007289$ in the base-two rate relative to the previous comparison. The underlying algorithm is the same. Page 2 explains the calculation.
+
+\lead{Separate development.} Pages 3--8 give a written construction to avoid listing the full distribution of block types. One fixed list of group assignments covers every partition at the chosen cutoff. Adding the two sides' counters identifies the first acceptable assignment. The resulting ABP size estimates are $1.924546^n$ from $n\ge10^{54}$ and $\bet^n$ from $n\ge10^{69}$. These are sufficient thresholds for a different construction. Both are far outside practical use.
+
+\lead{Further application.} Pages 9--10 extend the method to assignments with arbitrary column-load weights. This includes the sum over all bipartite matchings with weights on both edges and unmatched vertices. Page 11 gives a written construction-time bound of $2^{dn+O(n^{3/4}(\log n)^{5/4})}$ with $d=\D$.
+
+\aside{Proof status. The updated size theorem uses the original grouped-order proof with a replacement witness. The extensions have written arguments and partial Lean checks. Page 12 describes the trust assumptions and tests. Research draft for review, developed with AI assistance. No priority claim.}
+\newpage
+\titlebar{02\quad VERIFIED NUMERICAL INPUT}{Repricing a failed schedule}
+Let $b_a$ count blocks of size $a$. The profile $p\in\mathbb{R}^{86}$ has entries $ab_a/n$ for $1\le a\le85$ and the remaining row fraction at 86. Fix $n>0$. For rule $i$, endpoint $e$ and size $a$, write $F_{iea}$ for the upper fee on page 4. The target is $d=\D$. The integer book has a row scale $s_i>0$, caps $U_{ia}$ and final weights $w_i\ge0$. For each endpoint it supplies $\beta_e>0$ and $\lambda_{ej}\ge0$ for $j<i$. With $H=10^{18}$ it verifies
+\[
+ s_i U_{ia}\ \ge\ \beta_e H(F_{iea}-d)+\sum_{j<i}\lambda_{ej}U_{ja},
+ \qquad \sum_i w_i U_{ia}<0\quad\text{for every }a .
+\]
+Take the first $i$ with $U_i\cdot p<0$. Such a rule exists by the second inequality. Since every preceding dot product is nonnegative, the first inequality implies $F_{ie}\cdot p<d$ simultaneously for every endpoint of $i$. This is why the sign of the earlier-row term matters.
+
+\lead{Search method.} Normalize earlier caps to rows $A_j$ by positive rescaling. For a reference row $v_i$ from the previous pass, the local objective is to minimize the largest coordinate excess
+\[
+ \inf_{\beta>0,\,\lambda\ge0}\max_a\left\{\beta(F_{iea}-d)
+           +\sum_{j<i}\lambda_j A_{ja}-v_{ia}\right\}.
+\]
+The search used a dual linear program on probability vectors satisfying $A_jp\ge0$ and $(F_{ie}-d)p\ge0$. It retained useful multipliers and took the coordinatewise maximum over endpoints before advancing. A final linear program mixed the rows to push every weighted coordinate below zero. Repeating with revised references tightened the rate. Optimality of these searches is unnecessary.
+
+\lead{Exact replay.} The serializer rounded the multipliers to nonnegative integers at scale $10^{17}$, with strictly positive endpoint factors. It upper-rounded fees at $10^{-16}$ and propagated integer ceilings in rule order. The checker recomputes fees directly from prices and tangents. Across 272 rules and 31,460 spans it checks $2\cdot86\cdot31{,}460$ inequalities. The greatest final weighted coordinate (size 2) is
+\[
+ -2\,575\,153\,546\,347\,577\,779\,942\,255\,609\,071.
+\]
+The strict sign is what counts. The magnitude depends on normalization. A second run of the ten-pass search from the previous 326-rule file reproduced the 25,626,295 bytes of the new witness exactly. That is a reproducibility test of the optimizer. The independent check is the direct evaluation of the inequalities above. The decimal conversion uses $0.944517640254<174919/185194$ and
+\[
+   2^{174919}\,10^{1666746}<1924545315^{185194}.
+\]
+\aside{The proof input is \code{anchors.txt}. The optional \code{search} directory gives the search procedure with its starting data. The optimizer is outside the trusted calculation. In the original construction the width allowance adds $2.5\cdot10^{-10}$ to $d$, with sublinear overhead absorbed in $\epsilon$.}
+\newpage
+\titlebar{03\quad WRITTEN EXTENSION}{What a row order needs to remember}
+For a block $B$ put $c_a=(-1)^{a-1}(a-1)!$ and $w(B)=c_{|B|}\sum_j\prod_{i\in B}A_{ij}$. The Binet--Minc expansion gives
+\[
+ \per A=\sum_{\pi\text{ partition of }[n]}\ \prod_{B\in\pi}w(B).
+\]
+Indeed, for a fixed map from rows to columns, each fiber contributes the sum of permutation signs on that fiber, by grouping cycles into blocks. A transposition cancels the sum whenever the fiber has size at least two. The remaining maps are bijections. The identity holds over every ring in the statement.
+
+\lead{Pooling.} Enumerate $b_1,\ldots,b_{85}$, with $N=n-\sum_{a\le85}ab_a\ge0$. Page 2 gives a cutoff $C\le85$, tier $0\le k<C$ and pivot $0\le r<1/2$. Blocks through size $C$ are ordinary. Replace every larger block by its individual deferred rows. The maximum required number of occupied deferred columns is
+\[
+  q=\sum_{C<a\le85}b_a+\lfloor N/86\rfloor .
+\]
+Every term of the expansion uses at most this many columns, since each deferred block chooses one column. Any partition of the tail uses at most $\lfloor N/86\rfloor$ blocks. The rows remaining for the tail have total mass $N$. No separate tail marker is needed.
+
+\lead{Assigning events.} Fix $K$ balanced nonempty groups of rows. A hash assigns each group a key in $\{0,1/M,\ldots,(M-1)/M\}$, where $10^{12}$ divides $M$. An ordinary block is owned by the minimum key on its rows. A deferred row is owned by its own key. In a bin, scan possible events once in a fixed order, with a skip or a take. A take uses disjoint rows. A deferred take also chooses one column. The sides process the following bins.
+
+\begingroup\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Pass & Owner keys & Eligible events\\
+\midrule
+Left 1 & $[0,r)$ increasing & Sizes through $k$ and deferred rows\\
+Left 2 & $[0,r)$ increasing & Ordinary sizes $k+1,\ldots,C$\\
+Left 3 & $[r,1/2)$ increasing & All\\
+Right & $[1/2,1)$ decreasing & All, still using the minimum\\
+\bottomrule
+\end{tabular*}\endgroup
+
+The tables retain the processed row mask and the vector of deferred counts by column. At the join the two masks must be complements. Page 6 supplies extra counters to select a unique hash. Within one hash the bin and scan order for a given set of actions are forced.
+\aside{The proposed change concerns the indexing of the two tables. The signed partition expansion and the division-free triangular join remain the algebraic ingredients of the earlier construction.}
+\newpage
+\titlebar{04\quad WRITTEN EXTENSION}{The checkpoint estimates}
+At bin boundaries retain region sizes $N_X,N_Y$, numbers of marked rows $h_X,h_Y$ and processed deferred mass $m$. On the left, marks mean processed. At a boundary $s$ the regions are
+\[
+\begin{array}{c|cc}
+ & X & Y\\ \hline
+ 1 &[0,s)&[s,1)\\
+ 2 &[s,r)&[r,1)\\
+ 3 &\varnothing &[s,1)
+\end{array}
+\]
+Other rows are full. On the right use $X=\varnothing$, $Y=[1-t,1)$ after a suffix of length $t$. Marks there mean missing rows in $Y$ and all rows outside are untouched. This convention is valid because a right block is taken only after its entire support enters the suffix. Put
+\[
+ L(m,q)=\sum_{j=0}^{\min(m,q,n)}\binom nj\binom mj,\qquad
+ W_*=\binom{N_X}{h_X}\binom{N_Y}{h_Y}L(m,q).
+\]
+The load factor counts all vectors of total at most $m$ and support at most $q$ by choosing positive positions and increasing partial sums. For positive $x,w,z,y$ with $x,zy\le1$, set
+\[
+ (J,L_0,H,B,V,W,T)=\log_2(1+x,1/x,1+w,1/w,1+z,1+y,1/(zy)).
+\]
+By the binomial theorem $\log_2 W_*\le N_XH+h_XB+N_YJ+h_YL_0+mV+nW+qT$. For loads multiply by $(zy)^q$ and bound the $j$th weight by $(zy)^j$.
+
+\lead{Expected price.} Give groups independent uniform keys. Write $X,Y$ also for region lengths. The expected charge per row is bounded by $XH+YJ+W$ plus
+\[
+\begin{cases}
+ XB+YL_0(1-Y^{a-1}) & a\le k,\\
+ [YL_0+XB]_+\bigl(1-(X+Y)^{a-1}\bigr) & k<a\le C,\\
+ XB+(1-Y)V+T/a & a>C.
+\end{cases}
+\]
+Here $a$ is pooled at 86. A block touching $b$ groups has $b-1$ other independent keys after conditioning on one. The exposure probability $1-u^{b-1}$ is at most $1-u^{a-1}$. Combine the second-tier coefficients before bounding since $B$ may be negative. For deferred rows the use of $T/a$ follows from the upper bound on $q$.
+
+\lead{Between endpoints.} Replace powers by midpoint tangents from below as in the certificate. During pass 2, $B\le0$, so both nonnegative factors of the resulting second-tier term are increasing and convex. Their product lies below its endpoint chord. The other cases are affine after substitution or zero. The interpolation weights are common to all sizes. Page 2 therefore bounds the mean charge by $dn$ at each checkpoint, subject to the boundary cases on page 5.
+
+\lead{Sign check.} In pass 2 the exposed fraction for a second-tier block is the same in $X$ and $Y$. It is the chance that another group lies below $s$. Bounding this fraction separately in the $XB$ term would reverse an inequality when $w>1$. Taking the positive part of the combined coefficient avoids this issue.
+\newpage
+\titlebar{05\quad WRITTEN EXTENSION}{One list works for every template}
+If $k=0$ and $r>0$, pass 1 may lack prices. The initial pass-2 price has $w\ge1$ and $xw\le1$. Thus $H-J\ge0$ and $H+B-J+V\ge0$, so its charge at $s=r$ dominates along pass 1. On the right use the last left price. The missing-row spill $t(1-t^{a-1})$ is nondecreasing on $[0,1/2]$, since $a/2^{a-1}\le1$. The deferred and region terms are also maximized there.
+
+\lead{A finite polytope.} For each $C$ take a column $v_j$ of group multiplicities for every ordinary multiset of sizes $1$ through $C$, plus a separately tagged singleton per group for deferred rows. There are $T_0\le(K+1)^{86}$ columns. With $n_g$ the group sizes consider
+\[
+ \PP=\{u\ge0:\ \sum_j u_jv_j=(n_g)_g\}.
+\]
+This bounded polytope contains the template of each partition. A vertex has linearly independent support, since a dependence would allow small perturbations both ways. Each such support determines at most one vertex. Thus $|\mathcal V|\le(T_0+1)^K$ by padded support lists.
+
+\lead{Deviations.} For a hash $h$ test the five counts on page 4 at every boundary and every bin's row count. Use both signs of the deviation from the mean. There are at most $50M$ signed tests since the four passes have at most $2M+4$ boundaries in total. Each deviation is affine in $u$, including the missing-row convention. Let $Z(h,u)$ be their maximum. Changing one group key affects each count by at most $85n_g$, because the total weight of objects touching $g$ is at most $n_g$, even for fractional $u$. Thus the sum of squared change bounds is at most $2\cdot85^2 n^2/K$ when $n\ge K$.
+
+For a centered test $\Delta$, exposing the keys one at a time yields
+$\E e^{s\Delta}\le\exp(s^2\,85^2 n^2/(4K))$. Indeed each conditional martingale increment has range length at most $85n_g$. Its log moment generating function has second derivative bounded by the squared range divided by four (variance under tilting), and starts with value and slope zero. Integrate twice and iterate the conditional bounds.
+
+Set $a(h,v)=\lceil500 Z(h,v)/(\tau n)\rceil$. Bounding a maximum by a sum after exponentiating, for $K\tau^2=10^7$ and $M\le10^{15}$ we have
+\[
+ \log_2\E_h 2^{a(h,v)}\le \log_2(100M)
+ +\frac{500^2(\ln 2)\,85^2}{4K\tau^2}<110 .
+\]
+\lead{Why the vertices matter.} Enumeration over partitions would grow with $n$. For fixed $K$, the number of vertex supports depends only on $K$ and the size cutoff. We may therefore pay for the same list in every cell. The bound has to apply to the average of the maxima, since different hashes can have different worst checkpoints.
+\newpage
+\titlebar{06\quad WRITTEN EXTENSION}{Selecting one order without double counting}
+\lead{Greedy construction.} Use $L=100K$ hashes. For the parameters on page 8, $\log_2|\mathcal V|\le12000K=120L$. Give each vertex weight one. At each step select a hash minimizing the total weight after multiplying each vertex's weight by $2^{a(h,v)}$. The average over hashes increases the total by a factor at most $2^{110}$ by page 5. Therefore the final total is at most $2^{230L}$, and for every vertex $v$,
+\[
+ \frac1L\sum_{\ell=1}^L Z(h_\ell,v)
+ \le\frac{\tau n}{500L}\sum_{\ell=1}^L a(h_\ell,v)<\tau n .
+\]
+The left side is convex in the template, so the bound extends to $\PP$. Every template has some hash with all deviations at most $\tau n$. The list can be chosen using rational expectations and integer weights by finite enumeration. Enumeration is an existence argument with a very high cost.
+
+\lead{Testing a hash.} Require that every bin contain at most $(1/M+\tau)n$ rows, and that every checkpoint satisfy
+\[
+   W_*\le 2^{(d+640\tau)n}.
+\]
+All comparisons can use integer powers. Each of five log prices has absolute value at most 128, so the hash furnished above passes. The test uses actual counts and needs no knowledge of the template's expectation.
+
+\lead{Local counters.} Fix the pooled profile. For every hash at every checkpoint, store three counts of what has been taken, namely the processed rows in $X$, processed rows in $Y$, and deferred rows processed. Right missing counts follow by subtraction. Region and bin sizes are fixed by the hash. Each ordinary block or deferred singleton adds its contributions to \emph{all} these counts, by computing its position under each candidate hash. They are independent of column choices. Add ordinary block counts by size. The vector length is bounded by $F=3L(2M+4)+85$.
+
+\lead{Partition into cells.} Enumerate the final counter vectors in $[0,n]^F$. Reject illegal ranges and inconsistent ordinary counts. Choose the first passing hash for each vector, discarding any vector with no pass. Each side stores its own partial counter vector. At a boundary of the chosen hash enforce its target counts and the forced mask outside the regions. Those particular counters have zero contribution from the opposite side. At the join require complementary masks and counter vectors summing to the target.
+
+\lead{Why this suffices.} Every full partition fixes a profile, counter vector and unique selected hash. Its two action sequences satisfy all tests. Conversely, any complete joined choice reconstructs its own counters, hence its selected hash. A deferred partition is restored by the moments on page 7. Unrealizable targets yield no completed terms. This also explains why summing the answers from all passing hashes would be incorrect.
+\newpage
+\titlebar{07\quad WRITTEN EXTENSION}{Bounding the entire program}
+\lead{Inside a bin.} Each event touches a row of its owner bin. At most $\rho n$ new rows can enter on one visit when $\rho\ge85(1/M+\tau)$. A starting mask can change in at most $\sum_{i\le \rho n}\binom ni$ ways. A starting load vector admits at most $\binom{n+\lfloor\rho n\rfloor}{\lfloor\rho n\rfloor}$ increments. For $\log_2(1/\rho)\le j$ and $\rho\le10^{-9}$, evaluating the two binomial expansions at $\rho$ bounds the product by
+\[
+  (1+\rho)^{(2+\rho)n}\rho^{-2\rho n}\le2^{(2j+4)\rho n}.
+\]
+Thus the mask and load factor at every scan position is at most $P=2^{(d+640\tau+(2j+4)\rho)n}$, ignoring the partial counters. Enforce the load support bound throughout. A valid term always meets it.
+
+\lead{Joining the two tables.} Use markers $\xi_a$ through size 85 and $\xi_a=1$ above 85. For $t=1,\ldots,2n$ put
+\[
+ M_0=1,\qquad M_t=\sum_{a=C+1}^t\binom{t-1}{a-1} c_a\xi_a M_{t-a}.
+\]
+This picks the block of a distinguished deferred row in one column. The product across columns with loads $i_j,h_j$ is $\prod_j M_{i_j+h_j}$. Extract the prescribed deferred counts. Taking $[u^n]$ of the product with each factor replaced by $S_{i_jh_j}=\mathbf1_{i_j=h_j}+uM_{i_j+h_j}$ has the same effect.
+
+Work modulo $u^{n+1}$ and truncate marker degrees at their targets. $S$ is symmetric and equals $I$ modulo $u$, so it has $S=LDL^\top$ with unit lower $L$ and invertible diagonal $D$. Transform both tables along each load coordinate by $L^\top$. Loads only decrease, so the padded domains counted by $W_*$ suffice. Pair equal transformed vectors with diagonal factors and complementary masks and counters. Reverse the shared right graph once. Each complete path uses one matching edge between ports, hence multiplies the intended left and right weights. Commutativity preserves products on reversal. This costs a sum of table sizes plus matching ports. Subdividing a parallel edge with a fresh vertex and a unit edge costs a constant factor.
+
+\lead{Implementing the multipliers.} Put $Q=S-I$. For column $j$ start $z=0$ and repeat $z_i\leftarrow Q_{ij}-\sum_{h<j}z_h Q_{ih}$ simultaneously $n+1$ times. Each difference gains a power of $u$, so this solves the fixed point equation. Eliminating the preceding columns gives $D_j=1+z_j$ and $L_{ij}=z_i\sum_{t=0}^n(-z_j)^t$ for $i>j$. Indeed $S_{\bullet j}-\sum_{h<j}z_h S_{\bullet h}$ vanishes above $j$ and equals $D_j L_{\bullet j}$. Apply these iterations to incoming wires by linear operations.
+\newpage
+\titlebar{08\quad WRITTEN EXTENSION}{Two explicit sufficient thresholds}
+\lead{Accounting.} Bound the number of vertices plus edges by
+\[
+  (n+1)^{5F+10000} P .
+\]
+Here are generous allowances for $n\ge K$. There are at most $(n+1)^{85}$ profiles and $(n+1)^F$ target vectors per profile. For one target each event layer has at most $(n+1)^F P$ reachable states per side. The number of subset or singleton events, including empty bins and the two sides, is below $(n+1)^{90}$. Each state has a skip and at most $n$ column choices. A chosen subset weight uses a chain per column and repeated additions for its signed factorial. Even $(n+1)^{100}$ vertices and edges per state suffices.
+
+For the join, a mask and partial counter determine the complementary ones, and transformed loads must match exactly. Each sweep uses at most $n+1$ exits per padded key, for $n$ coordinates. Per multiplier, a moment action uses at most $(2n+1)^2$ summands, with binomials by Pascal addition and factorials by successive integer multiplication. These cost at most $(2n+1)^4$ steps per summand. Each iterate vector uses at most $(n+1)^2$ moment actions, and an entry of $L$ takes at most $(n+2)^2$ such vectors, including the geometric sum. The bound $(n+1)^{100}$ per port covers these operations and the diagonal products. Expanding marker labels into degree states costs at most $(n+1)^{86}$ copies per graph element. A marker edge advances its degree with weight one. Truncation is legal since degrees never decrease. These factors together fit the displayed allowance, including sources, sinks and signs.
+
+\begingroup\small\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ABP base & $K$ & $L$ & $M$ & $\tau$ & $\rho$ & $n$ from\\
+\midrule
+$1.924546$ & $10^{29}$ & $10^{31}$ & $10^{12}$ & $10^{-11}$ & $10^{-9}$ & $10^{54}$\\
+$\bet$ & $10^{37}$ & $10^{39}$ & $10^{15}$ & $10^{-15}$ & $2\cdot10^{-13}$ & $10^{69}$\\
+\bottomrule
+\end{tabular*}\endgroup
+
+Take $j=30,43$ respectively. Then $5F+10000\le10^{45},10^{56}$ respectively. Since $\log_2(n+1)/n$ decreases, the extra rates at and above the thresholds are at most $2.504\cdot10^{-7}$ and $4.164\cdot10^{-11}$. For the first row use $d+3\cdot10^{-7}<4273/4524<\log_2(1.924546)$, and for the second use page 2. Both comparisons are checked by integer powers.
+\aside{These are size bounds. They exclude the time to find the list. The $n>2^{10^{138}}$ condition in the original width proof belongs to a different construction. Neither analysis determines a crossover with Ryser's algorithm.}
+\newpage
+\titlebar{09\quad WRITTEN EXTENSION}{Arbitrary weights for column loads}
+\lead{Proposed corollary.} Given two arrays of inputs $A_{ij}$ and $F_{j,t}$ for $1\le i,j\le n$ and $0\le t\le n$, define
+\[
+ Z(A,F)=\sum_{f:[n]\to[n]}
+       \prod_i A_{i,f(i)}\prod_j F_{j,|f^{-1}(j)|}.
+\]
+The list construction gives an ABP of size $O(\bet^n)$ over every commutative ring with identity for this polynomial. Taking $F_{j,t}=\mathbf1_{t=1}$ gives the permanent. The inputs may include zero divisors, even at $t=0$.
+
+\lead{Step 1. Normalize in a formal variable.} Work modulo $v^{n+1}$. Set $P_j=1+vF_{j,0}$, $G_{j,0}=1$ and $G_{j,t}=v F_{j,t}\sum_{h=0}^n(-vF_{j,0})^h$ for $t>0$, extending $F_{j,t}$ by zero for $t>n$. Thus $P_jG_{j,t}=vF_{j,t}$ for positive loads. For each fixed $f$, the coefficient of $v^n$ in
+\[
+ \prod_j P_j G_{j,|f^{-1}(j)|}
+\]
+is its desired weight. Each of the $n$ factors is affine, including $P_j$ for unused columns, so every linear term must be selected. This avoids division by $F_{j,0}$.
+
+\lead{Step 2. Convert a column into block weights.} Suppress $j$ and recursively put
+\[
+    w_t=G_t-\sum_{a=1}^{t-1}\binom{t-1}{a-1}w_a G_{t-a}
+    \qquad (1\le t\le2n).
+\]
+The sum of products of $w_{|B|}$ over partitions of $t$ labeled elements equals $G_t$. Indeed, choosing the block of the first element gives the recurrence with the $a=t$ term included, and the empty set contributes one. Apply this independently to each fiber of $f$. On interchanging sums, every block has one column and contributes $\sum_j w_{j,|B|}\prod_{i\in B} A_{ij}$.
+
+\lead{Step 3. Keep the same schedules.} Replace $c_a$ by $w_{j,a}$ in the ordinary action for column $j$ and in the corresponding column's deferred moments. The profile partition, support bound, masks and passes depend only on the row sets. Use the column's own triangular factors on each coordinate. Multiply by $\prod_j P_j$ and extract $[v^n]$. The recurrence for $w_t$ is linear in earlier $w_a$, with coefficients obtained by a length-$O(n)$ geometric sum. For a wire $x$, compute all $xw_t$ successively using the recurrence and these coefficient actions. Each $xw_a$ is shared across later steps, so the size is polynomial. Tracking $v$ adds $n+1$ degree states. This polynomial cost is absorbed by the strict rate slack on page 8.
+\newpage
+\titlebar{10\quad WRITTEN EXTENSION}{Counting matchings of every size}
+\lead{An application.} Let $A$ be the edge-weight matrix of a bipartite graph with $n$ vertices on each side. Let $\ell_i$ and $r_j$ be weights for unmatched vertices. The assignment formula on page 9 computes
+\[
+ \sum_{M\text{ matching}}\ 
+  \prod_{(i,j)\in M} A_{ij}
+  \prod_{i\text{ unmatched}}\ell_i
+  \prod_{j\text{ unmatched}}r_j
+\]
+with the same asymptotic base. Adjoin one dummy column and one extra row, giving the matrix
+\[
+       A'=\begin{pmatrix} A & \ell\\ 0 & 1\end{pmatrix}.
+\]
+For real columns take $F_{j,0}=r_j$, $F_{j,1}=1$ and $F_{j,t}=0$ for $t\ge2$. Every dummy-column weight is one. A nonzero assignment sends the extra row to the dummy column. Among original rows, those sent to the dummy are unmatched, and the others use distinct real columns. Conversely every matching determines exactly one such assignment, including the locations of all unmatched rows. Thus its weight occurs once. Increasing dimension by one costs only a constant factor in the exponential bound.
+
+\lead{Example.} For two rows and all unmatched weights equal to one the answer is
+\[
+ 1+(A_{11}+A_{12}+A_{21}+A_{22})+(A_{11}A_{22}+A_{12}A_{21}).
+\]
+No factorial counts alternative arrangements of dummy vertices. Setting $\ell_i=x$ and every $r_j=1$ lets $[x^{n-k}]$ select matchings of size $k$. One additional degree counter computes all coefficients with polynomial overhead.
+
+\lead{Other load constraints.} For allowed sets $S_j\subseteq\{0,\ldots,n\}$ take $F_{j,t}=\mathbf1_{t\in S_j}$. The same polynomial counts assignments meeting all column constraints. It allows penalties for excess load, demands that certain columns be used, or a rule such as allowing a column to take zero or exactly three rows.
+
+\lead{Independent checks.} \code{check\_occupancy.py} compared the transformed sum with explicit assignment enumeration on 85 instances through dimension six, over the integers and modulo $2,4,6,9$. It also checked 25 instances by direct matching recursion. \code{Occupancy.lean} checks the geometric sum, normalization, moment recurrence and top coefficient. Combining these facts with the modified ABP is a written argument.
+\aside{The permanent theorem does not by itself give a bound on $Z$. The extension uses the internal structure of the construction, in particular the ability to change the moment factors separately by column.}
+\newpage
+\titlebar{11\quad WRITTEN EXTENSION}{A uniform construction at the limiting rate}
+\lead{Claim.} One deterministic algorithm, given $n$ in binary, can emit the weighted assignment ABP and hence its permanent specialization in
+\[
+ 2^{\,dn+O(n^{3/4}(\log n)^{5/4})}\quad\text{bit operations},\qquad d=\D .
+\]
+This bound concerns writing the graph. Evaluating input ring elements can have a separate bit cost. The proof below uses growing parameters in place of the two fixed choices on page 8.
+
+\lead{Parameters.} Write $g=\lceil\log_2(n+2)\rceil$. Take $M$ to be the least positive multiple of $10^{12}$ with $M^4 g\ge n$. Put
+\[
+ b=\lceil\log_2 M\rceil,\quad \tau=1/M,\quad K=10^7 bM^2,\quad L=100K.
+\]
+Eventually $K\le n$ and $170/M<10^{-9}$. For dimensions failing either test, the direct sum over functions is a finite fallback. Since $b\ge40$, $K+1\le 2^{3b}$ and the support bound gives $\log_2|\mathcal V|\le3bL$.
+
+\lead{List search.} Use scores $\lceil500b Z/(\tau n)\rceil$. The log moment bound becomes
+\[
+ \log_2(100M)+\frac{(500b)^2(\ln 2)\,85^2}{4\cdot10^7 b}<60b.
+\]
+The final potential is at most $2^{63bL}<2^{500bL}$. Page 6 now gives a passing hash for each template. Enumerate supports of up to $K$ independent columns, solve their linear systems over the rationals, and discard infeasible solutions. Enumerate all $M^K$ hashes. Exact means can be obtained by a further such enumeration. The total cost is $2^{O(Kb)}$ times a polynomial in $n$, even with multiple passes through these lists. Indeed support entries are at most 85, so determinants and vertex coordinates use $O(K\log K+\log n)$ bits by the determinant expansion. Means divide by $M^K$, and each potential term has bit length $O(LbM)$. All are polynomial in $n$.
+
+\lead{Emission.} Generate reachable states forward on each side, sorting transition records to merge identical destinations. Use sorted matching keys at the join. Padded sweep domains can be enumerated by subsets and increasing partial sums with polynomial delay per key. Counter updates, threshold comparisons by integer powers, and wire indices cost polynomially many bits. Reversing a stored graph swaps its endpoints and reverses its order. Thus the log cost after list search is bounded by
+\[
+ dn+O\big(n\log M/M+LM\log n\big)
+ =dn+O\big(n^{3/4}(\log n)^{5/4}\big).
+\]
+Here $M=\Theta((n/\log n)^{1/4})$ and $Kb=O(n^{1/2}(\log n)^{3/2})$. The same estimates cover the polynomial cost of handling the extra markers. This uniform result has not been formalized in Lean.
+\newpage
+\titlebar{12\quad REPRODUCIBILITY}{What was checked and what remains}
+\lead{Updated permanent theorem.} The accompanying source includes the exact witness and the two-table Lean project. Start with \code{SharpRate.lean}, theorem \code{Permanent.ABP.bothFamilies}, then inspect \code{BranchList.lean} and \code{DetFamily.lean}. All 120 modules passed. The kernel replay checked 1,737 project declarations outside the imported certificate module. The dependency audit reports one direct use of \code{Lean.ofReduceBool} in \code{Permanent.Exact.numeric}. This step trusts native evaluation. Kernel replay preserves that trust assumption. The Python verifier checks the witness independently using integer arithmetic.
+
+\lead{Row-order extension.} The file \code{ListCover.lean} proves a finite greedy potential lemma given moment bounds, an averaging lemma given a convex combination, and uniqueness of the earliest successful index. The probability estimate, representation by vertices, counter implementation, and complete new size analysis are written mathematics. They are outside the formal permanent theorem. The finite tests have deliberately small parameters.
+
+\begingroup\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{4.24in}@{}}
+\toprule
+Test & Result and scope\\
+\midrule
+\code{check\_orders.py} & 28 matrices through order 7, over the integers and modulo 2, 4 and 6. All 1,476 realized cell tests passed. In 208 cases the first order failed. Counting every passing order gave a wrong total on 14 matrices.\\
+\code{check\_cover.py} & Five groups and four bins. Enumerated 670 vertices including 528 fractional ones. The least worst deviation for one hash was $3/2$. The eight chosen hashes attained worst best-in-list deviation $1$ on vertices, with maximum average $33/32$.\\
+\code{check\_bounds.py} & Checks the arithmetic in the two parameter choices using rational inequalities and exact integer powers.\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\lead{Research context.} Williams's split-and-list approach motivated asking which information has to cross the join. Björklund and Williams use random lists of hashes for dissimilar pairs. Sipser's earlier work on randomness suggested looking for one finite family with simultaneous coverage. Here the objects are block templates, and a unique order matters because sums are taken over arbitrary rings. The improvement on page 2 comes from reoptimizing the existing proof.
+
+\aside{R. Williams, \href{https://people.csail.mit.edu/rrw/2-csp-final.pdf}{\emph{A new algorithm for optimal 2-constraint satisfaction and its implications}}. M. Sipser, \href{https://doi.org/10.1145/800061.808762}{\emph{A complexity theoretic approach to randomness}}, STOC 1983. A. Björklund and R. Williams, \href{https://doi.org/10.4230/LIPIcs.ICALP.2019.25}{\emph{Computing Permanents and Counting Hamiltonian Cycles by Listing Dissimilar Vectors}}, ICALP 2019, Thm.~6. R. Curticapean, \href{https://arxiv.org/abs/2611.03636}{arXiv:2611.03636}. Z. Yao, Z. Wang and S. Liu, \href{https://arxiv.org/abs/2612.20782}{arXiv:2612.20782}. D. Schechter, two-table circuit and branching-program drafts.}
+\end{document}

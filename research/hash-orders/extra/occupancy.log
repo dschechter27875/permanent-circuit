@@ -1,0 +1,6 @@
+PASS through n 1 function comparisons 10 direct matching comparisons 0
+PASS through n 2 function comparisons 25 direct matching comparisons 5
+PASS through n 3 function comparisons 40 direct matching comparisons 10
+PASS through n 4 function comparisons 55 direct matching comparisons 15
+PASS through n 5 function comparisons 70 direct matching comparisons 20
+PASS through n 6 function comparisons 85 direct matching comparisons 25

@@ -1,0 +1,9 @@
+PASS strict base comparison 2047 18595 18753
+PASS strict base comparison 4095 18700 18786
+PASS n through 1 {'nodes': 4, 'coefficients': 4, 'profiles': 4, 'matrices': 4}
+PASS n through 2 {'nodes': 36, 'coefficients': 24, 'profiles': 20, 'matrices': 12}
+PASS n through 3 {'nodes': 168, 'coefficients': 84, 'profiles': 56, 'matrices': 24}
+PASS n through 4 {'nodes': 692, 'coefficients': 288, 'profiles': 116, 'matrices': 36}
+PASS n through 5 {'nodes': 2276, 'coefficients': 828, 'profiles': 200, 'matrices': 48}
+PASS n through 6 {'nodes': 10704, 'coefficients': 3760, 'profiles': 332, 'matrices': 60}
+PASS n through 7 {'nodes': 36252, 'coefficients': 12420, 'profiles': 512, 'matrices': 72}

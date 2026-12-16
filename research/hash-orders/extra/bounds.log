@@ -1,0 +1,3 @@
+PASS n >= 10^54, rate overhead <= 313/1250000000 < 3/10000000, decimal numerator 1924546000
+PASS n >= 10^69, rate overhead <= 1041/25000000000000 < 1/10000000000, decimal numerator 1924545315
+PASS rate comparisons, conditional on the stated combinatorial bounds.

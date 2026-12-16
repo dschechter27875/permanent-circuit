@@ -1,41 +1,45 @@
 # Branching programs for the permanent
 
-**David Schechter · Research draft for independent review**
+**David Schechter** · Research drafts for review · 16 December 2026
 
-[Five-page ABP supplement](proof/Permanent_ABP.pdf) · [Companion circuit paper](proof/Permanent_Circuit.pdf) · [Combined Lean theorem](proof/SharpRate.lean) · [Reproduce the checks](proof/README_ABP.md)
+[Latest manuscript](research/nested-covers/Mask_Covers.pdf) · [Lean theorem](research/hash-orders/proof/SharpRate.lean) · [Verification guide](research/README.md) · [Research notes](research/notes/README.md)
 
-For each dimension $n$, the same algebraic branching program computes the permanent over every commutative ring with identity. The program is fixed before the ring and the input matrix are chosen. The proof also gives a determinant representation with the same asymptotic bound.
+For an $n$ by $n$ matrix, the permanent sums the products obtained by choosing one entry from every row and every column. This project studies how small a division-free algebraic branching program (ABP) can be when the **same graph works over every commutative ring with identity**. For each $n$, the graph is fixed before the ring and input matrix are chosen. Edges carry $1$, $-1$ or an input entry.
 
-| Construction | What the bound counts | Eventual upper bound | Lean theorem |
-| --- | --- | --- | --- |
-| Algebraic branching program (ABP) | Vertices plus edges | $1.924555043^n$ | [permanentABP](proof/BranchFamily.lean) |
-| Determinant representation | Matrix dimension | $1.924555043^n$ | [permanentProjection](proof/DetFamily.lean) |
-| Original division-free circuit | Binary arithmetic gates | $1.924555044^n$ | [permanentFamily](proof/Family.lean) |
+## Results and evidence
 
-The ABP uses edge labels $1$, $-1$ and input entries. The determinant matrix also permits zero. The [joint theorem](proof/SharpRate.lean) bounds both new quantities by $2^{(0.94452493325+\varepsilon)n}$ for every fixed positive $\varepsilon$ and all sufficiently large $n$.
+| Construction | Asymptotic bound | What has been checked |
+| --- | --- | --- |
+| [Nested covers](research/nested-covers/Mask_Covers.pdf), ABP vertices plus edges | $2^{0.932750000n+o(n)}$, hence $O(1.908911210512^n)$ | Written proof. Two exact-arithmetic programs check the global numerical certificate. The reduction to an ABP remains outside Lean. |
+| [Repriced two-table construction](research/hash-orders/Permanent_Hash_Orders.pdf), ABP size and determinant dimension | Each eventually at most $1.924545315^n$ | Lean 4.19.0 theorem [Permanent.ABP.bothFamilies](research/hash-orders/proof/SharpRate.lean) and an [integer check](research/hash-orders/proof/audit_anchors.py) of the witness |
+| [Original circuit](proof/Permanent_Circuit.pdf), binary arithmetic gates | Eventually at most $1.924555044^n$ | Lean theorem [permanentFamily](proof/Family.lean) |
 
-## How the ABP proof works
+The numbers measure size. They give no practical crossover. The nested-cover bound applies to the ABP. The determinant theorem in Lean uses the repriced two-table bound. The [hash-order extensions](research/hash-orders/Permanent_Hash_Orders.pdf) on pages 3–11 have separate written arguments with partial formal checks.
 
-The companion circuit pairs many outputs of two shared tables. The ABP proof [reverses the entire right computation](proof/LinearDual.lean) once, so all pairs can use the same table. A [finite linear recurrence](proof/LinearLD.lean) implements the triangular factors. The [path-sum proof](proof/BranchPaths.lean) connects the resulting graph to the permanent. The [determinant construction](proof/DetFrame.lean) uses two extra rows and columns per linear step.
+## What changed
 
-The supplement addresses the ABP size question left open in the earlier manuscript. Both papers remain available as LaTeX sources for the [supplement](proof/Permanent_ABP.tex) and [companion](proof/Permanent_Circuit.tex).
+A table usually has to remember which rows have already been used. The nested-cover construction groups many possible used-row sets inside a larger set. It processes the newly included rows and then discards the earlier set's identity. A deterministic choice of covers gives each term one route through the graph.
 
-## Scope and verification
+Read **pages 12–15** of [Nested covers for the permanent](research/nested-covers/Mask_Covers.pdf) for the construction, the count of remaining states and the continuous maximum. Pages 2–11 explain the other rules used to cover all profiles. Page 19 describes the certificate. The [profile results](research/README.md#profile-results) concern individual pieces of the sum.
 
-Correctness holds for every dimension. The bounds are asymptotic. One width estimate in this proof requires $n > 2^{10^{138}}$. This gives no practical crossover. The formal results concern size. Page 5 of the supplement gives a separate written argument about generating the wiring.
+## Reproduce the checks
 
-The Lean 4.19.0 replay includes 120 project modules. The [dependency audit](proof/CombinedAudit.lean) locates a single direct use of `Lean.ofReduceBool` in the [finite certificate check](proof/TestBook.lean). That step relies on native evaluation. The independent Python checker uses integer arithmetic.
-
-Run the following from the repository root with the pinned Mathlib cache available. See the [setup instructions](proof/README_ABP.md) for a fresh checkout.
+Run these commands from the repository root with Python 3.10 or newer and assertions enabled. The numerical checks use the standard library.
 
 ```sh
-cd proof
-shasum -a 256 -c SHA256SUMS
-python3 audit_anchors.py
-python3 check_paths.py
-sh verify_abp.sh
+sh research/check.sh
 ```
 
-[Lean replay](proof/results/lean-replay.txt) · [Additional kernel replay](proof/results/kernel-replay.txt) · [Numerical checker](proof/anchor-output.txt) · [Small graph tests](proof/results/check-paths.txt)
+For the Lean rebuild, follow the [pinned Mathlib setup](research/hash-orders/README.md#run-the-checks), then run the following from the repository root.
 
-The research and formalization were developed with assistance from OpenAI models. This draft makes no priority claim.
+```sh
+sh research/hash-orders/run.sh
+```
+
+The [Lean dependency audit](research/hash-orders/proof/CombinedAudit.lean) identifies one direct use of `Lean.ofReduceBool` in [the finite certificate check](research/hash-orders/proof/TestBook.lean). The [kernel replay](research/hash-orders/proof/replay.log) retains that native-evaluation assumption.
+
+## Earlier work
+
+The [original proof directory](proof/README_ABP.md) preserves the 326-rule construction and its [ABP supplement](proof/Permanent_ABP.pdf). The [research index](research/notes/README.md) covers the intervening bounds, restricted width lower bounds, sparse-plus-low-rank matrices, modular results and three-table joins.
+
+OpenAI models assisted with this research and formalization. These drafts make no priority claim. Independent scrutiny of the mathematical arguments is welcome.

@@ -1,0 +1,8 @@
+PASS through n 1 cumulative (cells, multiple hits, first fails, naive errors) (4, 4, 0, 2)
+PASS through n 2 cumulative (cells, multiple hits, first fails, naive errors) (12, 12, 0, 4)
+PASS through n 3 cumulative (cells, multiple hits, first fails, naive errors) (32, 32, 0, 5)
+PASS through n 4 cumulative (cells, multiple hits, first fails, naive errors) (92, 80, 12, 8)
+PASS through n 5 cumulative (cells, multiple hits, first fails, naive errors) (236, 196, 16, 11)
+PASS through n 6 cumulative (cells, multiple hits, first fails, naive errors) (588, 468, 76, 13)
+PASS through n 7 cumulative (cells, multiple hits, first fails, naive errors) (1476, 1244, 208, 14)
+PASS 28 matrices. Toy thresholds come from the oracle. Only realized cells are sampled.

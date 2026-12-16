@@ -1,0 +1,4 @@
+PASS 5:3:3 rate between .95224528 and .95224530. Strict base > 1.93488
+PASS 5184 vertices, bounds (.91107907,.91107909), strict base > 1.88045
+one minimizing candidate at scale 10^12 232614947017 269097161232 498287891750
+PASS 0.91073 < log2(1.88) < 0.91074

@@ -1,0 +1,427 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,charter,helvet,courier,microtype,booktabs,array}
+\usepackage[margin=.95in,top=.88in,bottom=.95in,footskip=.44in]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Nested covers for the permanent},pdfauthor={Research notes}}
+\definecolor{ink}{HTML}{222622}\definecolor{pine}{HTML}{146357}\definecolor{muted}{HTML}{5C645E}\definecolor{hair}{HTML}{C2D2CC}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}Nested covers for the permanent \enspace / \enspace Research notes}
+\fancyfoot[R]{\sffamily\small\color{muted}16 December 2026 \enspace / \enspace \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\titlebar}[2]{{\color{pine}\sffamily\small\bfseries #1}\par\vspace{1pt}{\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}{\color{hair}\hrule}\vspace{6pt}}
+\newcommand{\lead}[1]{\textbf{\color{pine}#1}}
+\newcommand{\aside}[1]{\par\vfill{\color{hair}\hrule}\vspace{6pt}{\small\color{muted}#1\par}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bb}{\mathcal{B}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\bet}{1.908911210512}
+\newcommand{\D}{0.932750000}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\capn}{\mathcal{N}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\HH}{\mathcal H}
+\linespread{1.02}\begin{document}\color{ink}
+
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\sstar}{s_{\star}}
+\titlebar{01\quad RESEARCH DRAFT}{Nested covers for the permanent}
+\lead{Proposed theorem.} For each dimension $n$ there is a single division-free algebraic branching program computing the permanent over every commutative ring with identity. Its edge labels are $1,-1,A_{ij}$. The sum of its vertex and edge counts is bounded by
+\[
+ 2^{\D n+o(n)}\qquad\text{and hence by}\qquad O(\bet^{\,n}).
+\]
+The program is fixed before the choice of ring and matrix. All logarithms in the estimates are base two. The constants describe asymptotic size. No practical crossover or construction-time bound is claimed.
+
+\lead{The new step.} Compute a small initial collection of whole blocks and keep the set $U$ of their rows. At each subsequent stage, choose a larger set containing $U$ and assign the newly included rows to columns. The program can forget the old set after these assignments. Nested covering designs make this possible without counting any term twice. After processing $mn$ deferred rows, the remaining row information costs at most
+\[
+             H(u)-(u+m)H\!\left(\frac{u}{u+m}\right)+o(1)
+\]
+bits per row, where $un$ is the initial ordinary size up to bounded rounding. The same $u$ enters this saving at every stage.
+
+\begin{center}
+\small\begin{tabular}{@{}lrr@{}}\toprule
+Scope & Exponent ceiling & Strict base ceiling\\\midrule
+Earlier global draft & .938900000 & 1.917065991492\\
+Global, this certificate & $\D$ & $\bet$\\\midrule
+Earlier $W$ calculation & .935802890431 & 1.912954939059\\
+$W$ with nested covers & .850290853992 & 1.802864354378\\
+First extra profile & .851045840262 & 1.803808070139\\
+Second extra profile & .850549144251 & 1.803187155784\\
+Earlier profile \code{new.json} & .842435303878 & 1.793074341230\\\bottomrule\end{tabular}
+\end{center}
+\lead{Reading guide.} Pages 12--15 give the new construction. Pages 2--11 supply the expansion, the other rules used by the certificate, and the common join. Pages 16--18 analyze typed chunks as a separate control. Page 19 describes the global proof file.
+
+\aside{Two integer implementations check the numerical inequalities. The conversion to an ABP, including the nested routing lemma, is a written proof. This draft has not been formalized end to end or independently refereed. No priority claim is made.}
+
+\newpage
+\titlebar{02\quad EXACT EXPANSION}{What the two tables enumerate}
+Write $h_a=(-1)^{a-1}(a-1)!$. The Binet--Minc partition expansion is
+\[
+ \per A=\sum_{\pi}\prod_{D\in\pi}
+        h_{|D|}\left(\sum_{j=1}^n\prod_{i\in D}A_{ij}\right).
+\]
+For a fixed map from rows to columns the sum factors over fibers. On a fiber the blocks specify cycles and $(a-1)!$ counts cyclic orders. The sum of signs is zero for fibers of size at least two by a transposition. Every bijection has coefficient one. This proves the identity over the integers.
+
+\lead{Profiles.} For $a<86$ guess the exact count $b_a$ of size-$a$ blocks. Put $p_a=ab_a/n$ and $p_{86}=1-\sum_{a<86}p_a$. The last coordinate is the total row mass in sizes at least 86. There are polynomially many guesses. The zero-dimensional permanent is one. Choose a schedule using the profile alone.
+
+\lead{Objects.} For cutoff $1\le C\le85$, an ordinary candidate is a subset of size $a\le C$. Skip it or take it with the displayed block weight, choosing its column in parallel. Each row also has a deferred singleton candidate with a choice of column and weight $A_{ij}$. A taken deferred row increments its column load. Require exact disjoint row coverage and the guessed ordinary counts. The markers on page 5 restore the deferred block sizes.
+\[
+      d=\sum_{a>C}p_a,\qquad q=\sum_{a>C}p_a/a .
+\]
+In a contributing assignment at most $qn$ columns receive deferred rows, since each occupied column contains a whole deferred block in the completed partition.
+
+\lead{States.} Keep the used-row subset, loads, and the counters on page 4. At a cut, a forward prefix and a backward suffix require complementary masks. A mass cap $mn$ and support cap $qn$ give a downward closed load domain with at most
+\[
+ \sum_{j\le qn}\binom nj\binom{\lfloor mn\rfloor}{j}
+ \ \le\ 2^{n\LL(m,q)+o(n)},\qquad
+ \LL(m,q)=H(b)+mH(b/m),\quad b=\min(q,m/(1+m)).
+\]
+The second binomial counts positive compositions of total at most $\lfloor mn\rfloor$. Differentiating the summand's entropy gives the stated maximum. Use continuity at zero. For $z,w>0$, $zw\le1$, the binomial theorem gives the common majorant
+\[
+     \LL(m,q)\le m\log(1+z)+\log(1+w)+q\log(1/(zw)).
+\]
+Indeed $(zw)^j\ge(zw)^{qn}$. All logs are base two unless written $\ln$. Here $H(t)=-t\log t-(1-t)\log(1-t)$ with $0\log 0=0$.
+
+
+\newpage
+\titlebar{03\quad THE RANK RULE}{Counting the two kinds of errors}
+Order the rows by their keys, breaking ties by row index. An ordinary candidate fires once, at its $k_a$-th smallest row key. A deferred candidate fires at its own key. Reverse the same event list for the other table. At a cut with $j$ keys of a block on the left, the alternatives are exactly $j\ge k_a$ and $a-j\ge a+1-k_a$. No second choice or multiplicity is introduced.
+
+\lead{Ideal experiment.} Give the rows independent uniform keys. Conditional on a specified key below $s$, its ordinary block has fired with probability $\Pr[\operatorname{Bin}(a-1,s)\ge k_a-1]$. Above $s$ the threshold is $k_a$. Equivalently, with $b_{aj}(s)=\binom aj s^j(1-s)^{a-j}$ the early hole mass and late mark mass are
+\[
+ E=\sum_{a\le C}p_a\sum_{j<k_a}\frac ja b_{aj}(s),
+ \qquad B=\sum_{a\le C}p_a\sum_{j\ge k_a}\frac{a-j}{a} b_{aj}(s).
+\]
+Deferred rows make no errors. The opposite table counts complementary masks with the same entropy. At a fixed half cut the prefix is needed only through $1/2$, the suffix only back to $1/2$. The joint upper rate at the corresponding scan boundary is
+\[
+ M(s)+\LL(d\min(s,1-s),q),\qquad
+ M(s)=sH(E/s)+(1-s)H(B/(1-s)).
+\]
+This follows by choosing the two error sets separately. There is no statistical independence assumption in multiplying upper counts.
+
+\lead{Why a quantile.} A mask tangent with odds $x,y$ prices an early hole at $X=\log(1/x)$ and a late mark at $Y=\log(1/y)$. For positive prices take a block exactly when $(a-j)Y\le jX$. Thus $k_a=\lceil aY/(X+Y)\rceil$ minimizes that point price. 
+
+\lead{The simple rules.} For $k_a=\lceil a/2\rceil$, total errors have coefficients $\min(j,a-j)/a$. Symmetry and nonpositive second differences give their maximum at $1/2$. Pairing $j$ with $a-j$ in the binomial sum gives
+\[
+ e_a=\tfrac12\left(1-2^{1-a}\binom{a-1}{\lfloor(a-1)/2\rfloor}\right).
+\]
+By concavity, $M\le H(E+B)\le H(\sum_{a\le C}p_a e_a)$. Apply a tangent with nonnegative slope and bound the load at $m=d/2$. These are the coarse tests.
+\newpage
+\titlebar{04\quad DETERMINISTIC IMPLEMENTATION}{Realizing the ideal mark frequencies}
+Fix a profile and a schedule. An object family specifies the taken ordinary blocks and the deferred rows. This information is independent of column choices. It is enough to give every family one admissible description. The construction below is uniform over profiles.
+
+\lead{First grouping.} Take $g=\lfloor n^{1/100}\rfloor$ and a prime $P\in[g,2g]$ for all sufficiently large $n$. Interpret each row index $0,\ldots,n-1$ in base $P$ as a polynomial of bounded degree at most 200 over $\mathbb F_P$. For each evaluation point, the fibers have size at most $\lceil n/P\rceil$ because the last digit varies freely in each complete group of $P$ indices. A pair collides at most 200 times. Sum over pairs inside ordinary blocks, weighting by the size of their block. Some evaluation leaves only $O(n/P)$ rows in internally colliding ordinary blocks.
+
+Guess the collision totals for every point and select the first minimum. Guess counts by the multisets of selected fiber labels in ordinary blocks, and deferred counts by fiber. Verify the guesses by additive counters on the two paths, matched at the cut. There are $O(P^{85}+P)$ counters, so even the product of guesses and counter states is $(n+1)^{O(P^{85}+P)}=2^{o(n)}$.
+
+\lead{Bins.} Assign each fiber independently to a uniform bin among $m=\Theta(g^{1/4})$ ordered bins. Use even $m$ and align fixed rational region boundaries by a fixed multiple when needed. For each noncolliding block the independent-key formulas at bin boundaries are exact in expectation. A single fiber reassignment changes any count by $O(n/P)$, as each intersecting block contributes at most 85 rows. Revealing fibers successively bounds the variance by $O(n^2/P)$. Chebyshev at tolerance $ng^{-1/4}$ and a union bound over $O(m)$ statistics give failure probability $O(m/\sqrt g)=o(1)$. Include bin sizes, deferred counts and both error totals. For finitely many types monitor the analogous incidences. The $O(n/P)$ collision error is harmless.
+
+Here $m$ may depend on $n$ while the number of fixed regions is constant. The first good assignment among $m^P=2^{o(n)}$ is determined by the guesses. Empty or inconsistent descriptions can be omitted. The bin boundary tests depend only on the guessed multisets. Enforce them in both tables, pruning states outside the padded ranges. Every contributing family survives in exactly one description. All constants can be enlarged independently of the profile.
+
+\lead{Inside a bin.} At most $b=O(n/m+ng^{-1/4})=o(n)$ taken rows change, since the triggering row belongs to its block. A neighborhood of a boundary needs at most $\sum_{i\le b}\binom ni\binom{n+b}{b}=2^{o(n)}$ extra choices. Entropy is uniformly continuous, including at zero. For small $n$ use direct expansion.
+
+\newpage
+\titlebar{05\quad EXACT ALGEBRA}{A division-free join with additive cost}
+\lead{Restoring the blocks.} Give sizes $C<a\le85$ separate markers $\xi_a$ and use $\xi_a=1$ for larger sizes. For $t$ deferred rows mapped to a column let
+\[
+ M_0=1,\quad
+ M_t=\sum_{a=C+1}^{\min(t,n)}\binom{t-1}{a-1}h_a\,\xi_a M_{t-a}.
+\]
+Choose the block containing a distinguished row. This counts each partition of that fiber exactly once. Extract the required marker degrees after multiplying all column moments. The row count then forces the pooled mass. Keep the markers truncated at their required degrees.
+
+\lead{Factorization.} Introduce $u^{n+1}=0$ and let $S_{ij}=\mathbf1_{i=j}+uM_{i+j}$ for $0\le i,j\le n$. Taking $[u^n]$ across $n$ columns selects all moments. All leading submatrices equal the identity modulo $u$, so elimination gives $S=LDL^\top$ with unit lower triangular $L$. Every pivot is one modulo $u$ and inversion is a finite geometric sum.
+
+Here is an explicit polynomial-size linear program for applying these entries to a wire. Set $Q=S-I$. For a column $j$ start at zero and iterate simultaneously
+\[
+ z_i\ \gets\ Q_{ij}-\sum_{h<j}Q_{ih}z_h .
+\]
+Each iteration gains a power of $u$ in the error, giving the fixed point after $n+1$ iterations. The residual column $S_{\bullet j}-\sum_{h<j}z_hS_{\bullet h}$ is zero above row $j$, equals $1+z_j$ in row $j$, and equals $z_i$ in rows $i>j$. Indeed the residual subtracts $z_i$ as well in rows $i<j$, cancelling the fixed-point value there. By triangular elimination it is $D_jL_{\bullet j}$. Thus $D_j=1+z_j$, and $L_{ij}=z_i\sum_{v=0}^n(-z_j)^v$ below the pivot. Multiplication by each $z_i$ on an incoming wire uses the displayed recurrence with the input in the inhomogeneous term. Each moment multiplication uses the first recurrence. Repeated applications implement powers with polynomial overhead. The constant number of marker counters and the $u$ counter have polynomial range.
+
+\lead{Size.} Apply $L^\top$ to each load coordinate on each side. Indices only decrease, so the full downward closed domains suffice even during a partially completed transform. Match equal transformed indices, complementary masks and complementary counters through $D$. Reverse the shared right graph once. Commutativity preserves products. Each port has one partner for fixed guesses, up to polynomial marker counters. This costs a sum of table sizes times $2^{o(n)}$. Integer coefficients use signs and doubling with polynomially many edges. The candidate list has polynomial length for constant cutoff. No divisions or ring-dependent choices occur.
+
+
+\newpage
+\titlebar{06\quad GLOBAL PROOF}{Verifying every point of every sweep}
+\lead{Moving cuts.} For $c(0)=0$ nondecreasing and subadditive, put $Z=\sum_{i\ge0}2^{-c(i)}$ and $K(a)=\max_{i+j=a}(c(i)+c(j))$. Use a charge budget per row
+\[
+ B_c=\sum_{C<a<86} p_a K(a)/(2a)+p_{86}\sup_{a\ge86}K(a)/(2a).
+\]
+Each completed deferred block contributes at most $K(a)$ across a prefix and any disjoint suffix. Subadditivity allows sharing a column. Stop at the first prefix with charge above $nB_c$. Its excess is at most $c(1)$, and every relevant suffix has charge at most $nB_c$. If no crossing occurs, stop at the end. Enforce prior tests and the crossing on the prefix. The cut is unique, and the polynomial number of parallel cut choices is harmless. The domain is a lower ideal. Summing product weights gives the load price $\log Z+B_c$ throughout. An end cut needs only the prefix and an empty suffix. The prefix tests are finite integer comparisons after the charge rounding on page 19.
+
+\lead{Continuous control.} Let $J(x)=\log(1+x)$ and $L_x=\log(1/x)$. For mask odds $x,y>0$ price the two error sets by
+\[
+ sJ(x)+(1-s)J(y)+E L_x+B L_y .
+\]
+Distribute constants using $\sum p_a=1$. At size $a$ the nonaffine term is a Bernstein polynomial with coefficients $b_j/a$, where $b_j=jL_x$ for $j<k_a$ and $(a-j)L_y$ otherwise. Its second derivative is at least $-K$ for
+\[
+ K=(a-1)\max\big(\{0\}\cup\{2b_j-b_{j-1}-b_{j+1}:0<j<a\}\big).
+\]
+Differentiate twice to obtain this from the second differences. Adding $Ks^2/2$ gives a convex polynomial. Thus the interpolated endpoint prices plus $K h^2/8$ dominate the entire cell of length $h$. The load tangent is affine on each side of $1/2$.
+
+\lead{Failure implies a linear inequality.} Maintain necessary rows $A_jp\ge0$ under simultaneous failure at target $D$. Each simple rule contributes its upper vector minus $D$. For every other sweep rule, every cell and both ends $e$ the checker proves
+\[
+ \sum_o b_o(f_{o,e}-D\mathbf1)+\sum_j\lambda_{e,j} A_j\le V
+\]
+coordinatewise with nonnegative weights, one common cap $V$ and identical odds weights at the two ends. Interpolate at a failure point. All price terms are then nonnegative after dotting with $p$, so $Vp\ge0$. Positive rescaling preserves necessity. The final nonnegative combination of necessary rows is strictly negative on every coordinate, a contradiction. This proves the upper bound.
+
+A failure means that the maximum of the modeled score is at least $D$. Select the first row with negative dot product. Every earlier row is nonnegative, which is all its proof requires. Use the common target $D=\D$ and the rational upward-rounded rows. The finite menu makes the $o(n)$ losses uniform.
+
+\newpage
+\titlebar{07\quad CONDITIONAL PROMOTION}{Choose the cut before the representation}
+Consider a completed term of page 2, with the assigned column of every block specified. A rule has parameters $(C,h,r,f,g_0,\kappa)$, where $2\le h$, $2(h-1)\le C$, $0<r<1$, $0\le f\le1$ and $0<g_0,\kappa\le1$. The last four numbers are rational.
+
+\lead{Primary cut.} Apply page 4 with ordinary sizes $a\le C$ and all other rows taken singly. Put a fraction $r$ of the bins on the left and the rest on the right. Require the number of size-$a$ base ordinary blocks having $j$ left rows to equal $b_a b_{aj}(r)+o(n)$ for every $a\le C$ and $j$. Require $rdn+o(n)$ deferred rows on the left. These are additive tests on the first description. The cut makes no prediction about individual deferred blocks.
+
+\lead{Promotion.} Classify every larger block of size $C<a\le85$ by type $(a,j)$ where $j$ counts its left rows. Guess the number $N$ of each type. For $1\le b=\min(j,a-j)<h$, promote a fraction $f$ as follows. With $N>0$ and $0<f<1$, let $J$ be the first column whose cumulative number of blocks of that type reaches $fN$. Promote exactly the blocks of this type assigned a column below $J$. The column $J$ belongs to a set $\mathcal E$ of exceptional columns, pooled over all types. For $f=0$ or $1$ take none or all, respectively. For $N=0$ use a single empty convention. All other blocks above the cutoff remain hidden. No division by a number of choices is needed.
+
+Guess $J$ and enforce $N_{<J}<fN\le N_{<J}+N_{=J}$ with counters and the moments on page 9. This rule is canonical even if all $N$ blocks choose the same column. There are $O(85^2)$ exceptional columns. Their individual loads cost only $(n+1)^{O(85^2)}$ states. They are omitted from the load charge.
+
+\lead{Exact event list.} Each promoted candidate is a whole block of size at most 85 with a column filter. Its majority has $i=a-b>b$ rows. It fires on that side at rank $\min(i,\lceil\kappa a\rceil)$ among those $i$ keys. Base ordinary blocks fire by the ranks $\lceil g_0a\rceil$ on the left and $a+1-\lceil g_0a\rceil$ on the right, in opposite directions. A side with too few rows has no event for that candidate. Hidden rows are visited singly on their own side. The order of ties is deterministic.
+
+\newpage
+\titlebar{08\quad SECOND DESCRIPTION}{Making the conditional scan deterministic}
+\lead{A second application of page 4.} The visible objects now consist of the base ordinary blocks, promoted blocks and remaining single rows. For each completed term these are fixed once the first description and the crossing columns are fixed. Use a fresh evaluation point selected by the minimum collision rule on the visible blocks. Refine separately on each side. Give each pair (side, fiber) an independent ordered bin. Number bins from the outside toward the cut on both sides.
+
+Record the multisets of (side, fiber) labels for each kind of visible block, and the single-row counts by (side, fiber) and whether the assigned column belongs to $\mathcal E$. The first description is still enforced. A promoted block contributes its constituent row labels singly to the primary deferred counts. No counter needs to describe the grouping of hidden rows.
+
+\lead{Statistics to enforce.} On a side of relative length $R=r$ or $1-r$ use $s\in[0,1]$ for its scanned fraction, and $t=Rs$. The scanned set has $tn+o(n)$ rows. For base blocks the conditional number scanned, given $i$ keys on that side, is $\operatorname{Bin}(i,s)$ in the independent experiment. Mixing over the first binomial counts gives $\operatorname{Bin}(a,t)$, by binomial thinning. For promoted blocks with $i$ on that side use $\operatorname{Bin}(i,s)$ directly. For unexceptional hidden single rows of side mass $m$ the scanned count is $smn+o(n)$. Enforce these counts at every bin boundary, separating types. All approximations are in additive row counts, so tiny classes cause no division by a small proportion.
+
+For each fixed collection of objects the collision, bounded-difference and union estimates on page 4 hold with at most $2P$ independent labels. Thus the first good binning is determined by the counters. The first good choice at each stage is made on the completed objects, with the corresponding guesses checked by the two paths. This avoids summing over different valid binnings. A bin contains only $o(n)$ triggering rows even when many candidate events share a key. Disjointness bounds the number of taken events by that many.
+
+\lead{Enforcing the descriptions.} For a fixed guess, all guesses are checked by additive counts on selected objects, except the deterministic choice of labels, which is a function of those counts. A nonlinear test of final totals may be handled by guessing the totals and checking them additively. At the join, fixing a target total determines the matching right counter from the left counter. Guessing polynomial-range marker degrees does not require multiplication of full tables.
+
+\lead{Multiplicity.} A completed term determines both descriptions and every take, skip and column choice. Conversely, expanding a matched pair of paths and its hidden moments reconstructs those same objects and choices. The type totals and threshold tests force precisely the prescribed promotions. The two descriptions, including all guesses and counters, cost $m^{O(P)}(n+1)^{O(P^{85}+P)}=2^{o(n)}$ uniformly.
+\newpage
+\titlebar{09\quad THE COLUMN JOIN}{Two-color moments and ordered elimination}
+\lead{Restoration.} For one column let $M_{x,y}$ be the sum over partitions of its $x$ left and $y$ right hidden rows. Use $M_{0,0}=1$. A legal hidden type $(a,j)$ has $a>C$, $0\le j\le a$ and was not designated for promotion in this column. Use a marker $\eta_{a,j}$ for its count, also recording equality with the threshold column where required. Use marker 1 for $a\ge86$. For $x>0$ distinguish one left row and compute
+\[
+ M_{x,y}=\sum_{a,j}\binom{x-1}{j-1}\binom{y}{a-j}
+             h_a\eta_{a,j}M_{x-j,y-a+j}.
+\]
+Sum over fitting legal types with $j\ge1$. For $x=0$, $y>0$ use $j=0$ and factor $\binom{y-1}{a-1}$ instead of the two binomials. Entries with $x+y>n$ may be set to zero. The recurrence chooses the unique block of the distinguished row and partitions the rest. Sum promoted counts with the hidden marker degrees to enforce $N$, including the split at $J$ on page 7. The bidegree is essential because legality can depend on $j$.
+
+\lead{Reordering.} For each side choose a nonnegative coordinate charge as on page 10 at the join. Order loads $0,\ldots,n$ by increasing charge, with numerical ties broken by value. Write $\pi_L,\pi_R$ for the lists of actual loads. For a protected column allow all loads. Form
+\[
+ S_{ij}=\ind_{i=j}+uM_{\pi_L(i),\pi_R(j)}\pmod{u^{n+1}}.
+\]
+Insert the identity after both permutations. The coefficient of $u^n$ still selects exactly the desired moments. Unit-pivot elimination gives $S=LDU$, with $L$ lower and $U$ upper unit triangular. Apply page 5 to $S$ and $S^\top$ to obtain $L,D$ and $U^\top,D$. For a left vector $v$ and right vector $w$, pair $L^\top v$ with $Uw$ via $D$. Both transforms only decrease the ordered indices.
+
+Thus for each fixed mask the downward closure in the chosen orders stays inside its charge budget. Take the cheapest certified price separately on each side at the join. Only this one order is needed there, even when several prices enter the proof. Earlier scan layers can be restricted independently. The first and second descriptions use only constantly many type markers in the moments, and the larger fiber counters are matched as on page 5. The nonsymmetric join has the same additive size guarantee. All order comparisons of charges reduce to comparing products of rational odds. Alternatively, fix all orders directly in the graph for each dimension.
+
+\lead{Implementation check.} \code{finite.py} compares 165 direct two-color moment sums with the recurrence, checks 21,840 threshold cases and tests the reordered factorization in 60 examples over $\mathbb Z/m\mathbb Z$ with $m=4,6,9,35$. These checks are separate from the proof.
+\newpage
+\titlebar{10\quad LOAD PRICE}{Penalizing a short fragment}
+At one scan position choose rational odds $x,y,w,z,\beta\in(0,1]$ with $z<1$. Let $X,Y,W_0,V,B$ be their respective negative binary logarithms. Price an early hole at $X$ and a late mark at $Y$. For each unexceptional column use the charge
+\[
+ c(0)=0,\qquad c(u)=W_0+Vu+B(h-u)_+\quad (u>0).
+\]
+It need not increase in $u$. For positive summands the intercept is paid twice and the deficit decreases, so $c$ is subadditive. Its partition function is
+\[
+ Z=1+w\left(\sum_{i=1}^{h-1}z^i\beta^{h-i}+\frac{z^h}{1-z}\right).
+\]
+The number of mask and load pairs with joint charge at most $An$ is at most
+\[
+       2^{An}(1+x)^{tn}(1+y)^{(1-t)n}Z^n\,2^{o(n)}.
+\]
+Indeed the weight of each such pair is at least $2^{-An}$. Sum weights on the entire product space, allowing all exceptional coordinates separately. The bin errors in $tn$ are sublinear. No hypothesis about probabilistic independence of masks and loads is needed.
+
+\lead{Bound on a completed term.} A hidden block with side size $i>0$ that has contributed $u\le i$ rows so far costs at most
+\[
+       W_0+Vu+B(i-u)+B(h-i)_+.
+\]
+This follows from $(h-u)_+\le i-u+(h-i)_+$. When $i=0$ charge only the harmless $W_0$. Sum first over hidden blocks in unexceptional columns and use subadditivity. By page 8 the scanned total is $s$ times their side mass up to $o(n)$, even if each individual split is adversarial. Put $L=sV+(1-s)B$. Thus the aggregate bill uses $W_0+iL+B(h-i)_+\ind_{i>0}$ per unexceptional hidden block, with a single additive $o(n)$ error. This replacement holds for the sum.
+
+\lead{Fractional accounting at a crossing.} For each selected type, the actual number promoted is $N_{<J}$. Assign an additional real mass $fN-N_{<J}$ at the crossing column the promoted price and the remaining mass there the hidden price. Both are nonnegative and the entire column was uncharged. Give unpromoted blocks at other exceptional columns their hidden price. This yields exactly the planned fraction in the upper estimate. The computation itself always promotes whole blocks.
+
+\lead{Pruning.} At each bin boundary keep only states within the joint bound for the chosen odds, with the uniform $o(n)$ padding of page 8. This keeps every path belonging to a completed term in that description. Partial paths with no legal completion are immaterial. Inside a bin, permit the neighborhoods of page 4. At the join use the charge order on page 9, so lowering an index cannot violate the selected joint bound.
+
+\newpage
+\titlebar{11\quad CONTINUOUS CERTIFICATE}{One vector controls every split pattern}
+Let $G(a,m,k,v)$ be the expectation of $b_J$ for $J\sim\operatorname{Bin}(m,v)$, where $b_j=jX$ if $j<k$ and $b_j=(a-j)Y$ otherwise. This counts holes when an object has not fired and late marks when it has. Put
+\[
+ J_0=t\log(1+x)+(1-t)\log(1+y)+\log Z.
+\]
+For $a\le C$ the coefficient on $p_a$ is $J_0+G(a,a,k_a,t)/a$ with the side's base rank. For $C<a<86$ and minority $1\le b<h$ define $m=a-b$ and $k'=\min(m,\lceil \kappa a\rceil)$. Set
+\[
+\begin{aligned}
+ E_a=\max_{1\le b<h}\max\{&0,\ f[G(a,m,k',s)-W_0-mL],\\
+                    &f[sbX-W_0-bL]+(1-f)B(h-b)\}.
+\end{aligned}
+\]
+The first nonzero alternative is for the majority side, for which $m\ge h$. On the minority side the object never fires locally, so only $sb$ expected holes are charged when promoted. All other splits are covered by the zero excess, including $i=0$. For the pool use $E_{86}=B(h-1)$. In all these larger sizes the coefficient is
+\[
+               J_0+RL+\frac{W_0+E_a}{a}.
+\]
+Indeed the baseline before substitutions is $W_0$ per block plus $L$ per side row. There are $Rdn+o(n)$ such rows across all original deferred sizes combined. The formula uses no balance for any particular hidden size. A pooled block costs at most $W_0+E_{86}$ beyond its row charges and has size at least 86.
+
+\lead{Between endpoints.} On a cell of length $\Delta$ add to each $G$ at both endpoints
+\[
+ \frac{m(m-1)}8\max\left(\{0\}\cup
+ \{2b_j-b_{j-1}-b_{j+1}:0<j<m\}\right)
+ \begin{cases}(R\Delta)^2&\text{base},\\ \Delta^2&\text{promoted}.\end{cases}
+\]
+Page 6 proves the chord bound. A maximum of chords is bounded by the chord of endpoint maxima. Every other term is affine. A finite set of prices suffices, so the $o(n)$ padding is uniform. The cover tests use the alternative implication on page 15.
+
+\newpage
+\titlebar{12\quad NEW CONSTRUCTION}{Choosing a prefix of the small blocks}
+\lead{Lemma.} Fix rational $0<u\le1/2$ with $\sum_{a\le85}p_a\ge u$. Treat an initial segment of the blocks, ordered by increasing size, as ordinary, aiming at $un$ rows. Define
+\[
+ q_*(u,p)=\max_{1\le j\le85}
+ \left(\sum_{i=1}^{86}\frac{p_i}{\max(i,j)}-\frac uj\right).
+\]
+If $q\ge q_*(u,p)$, the completed deferred support has size at most $qn+O(1)$. For this rule the ABP exponent, up to a uniform $o(1)$, is bounded by
+\[
+ \boxed{\quad \max_{0\le m\le(1-u)/2}
+ \{H(u)-E(u,m)+\LL(m,q)\},\quad
+ E(u,m)=(u+m)H\!\left(\frac{u}{u+m}\right).\quad}
+\]
+Here $m$ measures already processed deferred rows per input row. The term $H(u)-E(u,m)$ pays for all remaining information about which rows were used by the ordinary blocks.
+
+\lead{Cutting a size class.} Let $c$ be the first index with $\sum_{i\le c}p_i\ge u$. Take all sizes below $c$ and the first $k=\lfloor n(u-\sum_{i<c}p_i)/c\rfloor$ blocks of size $c$. Within size $c$ order blocks by their assigned column and then their minimum row. The exact ordinary size $k_0$ in rows satisfies $0\le un-k_0<c$. The residual block count divided by $n$ is at most the expression at $j=c$ plus $1/n$, counting pooled blocks at size 86. Consecutive expressions at $j,j+1$ differ, in that order, by $(\sum_{i\le j}p_i-u)/(j(j+1))$. This proves the formula.
+
+\lead{No division by a binomial coefficient.} For $0<k<b_c$ guess the column $J$ and minimum row $r$ of the last selected size-$c$ block. Enforce its occurrence, the lexicographic upper bound on all selected size-$c$ blocks, and the exact selected counts. In the residual moment allow size $c$ only above column $J$, or in $J$ when every row is greater than $r$. In $J$ keep the two loads of rows $\le r$ and $>r$ separately on each side. Add respective loads and use the recurrence of page 9, forbidding any size-$c$ block with a low row. A full polynomial-size connection replaces the triangular transform on this one coordinate. Use the ordinary univariate markers elsewhere. For $k=0$ or $k=b_c$ use no boundary guess and allow all or no residual size-$c$ blocks, respectively. The minimum rows of disjoint blocks differ, so each completed term has exactly one description.
+
+\lead{Example.} On $W$ choose $u=.124004479286$ and $q=.085300642385$. The cutoff is 4, so every smaller block is ordinary. Only a prefix of size-four blocks is taken. The file \code{nested.json} stores both rational inputs for each test. The local check derives the residual support directly from the cutoff and separately checks all 85 inequalities.
+\newpage
+\titlebar{13\quad NESTED COVERS}{How to forget a row mask}
+Compute the ordinary part once for all masks $U$ of size $k_0$ by the candidate scan on page 2. The number of intermediate masks is at most $\sum_{i\le k_0}\binom ni\le2^{nH(u)+o(n)}$. Now $U$ is known on each output port. The following deterministic map gives each such port exactly one outgoing choice of a chain
+\[
+ U=S_0\subseteq S_1\subseteq\cdots\subseteq S_L,
+ \qquad |S_j|=k_0+\frac{j}{2L}(n-k_0)+o(n).
+\]
+All rows of $S_j\setminus S_{j-1}$ are deferred. Process them consecutively, choosing columns one at a time. At the end of stage $j$, retain only the suffix $(S_L,\ldots,S_j)$, the loads and the polynomial counters. Paths with identical remaining data can merge by addition. At the final cut the right scan processes just the complement of $S_L$.
+
+\lead{Local construction.} Use cells of size $B=\lfloor\log_2 n\rfloor$ with a possible last short cell and $L=\max(1,\lfloor\sqrt B\rfloor)$. Record the vector of cell counts $k=|U\cap\text{cell}|$ directly from the ordinary port. At most $(B+1)^{\lceil n/B\rceil}=2^{o(n)}$ vectors occur. In a cell of size $b$ put $s_j=k+\lfloor j(b-k)/(2L)\rfloor$. Starting from the entire cell as parent of size $s_{L+1}=b$, build covers downwards. Within each parent of size $s_{j+1}$ cover all its $k$-sets by children of size $s_j$. Choose the first covering child containing the given $k$-set, then recurse. The last child has size $k$ and is the given set. All ties are deterministic.
+
+\lead{Size of a library of children.} In a parent with $N=\binom{s_{j+1}}k$ possible masks each child contains $M=\binom{s_j}k$. Averaging over all children hits at least $M/N$ of the still uncovered masks. Choose a child with maximum coverage until done. After $t$ steps at most $N\exp(-tM/N)$ masks remain. Thus at most $(2+\ln N)N/M$ children suffice. Enumeration for a single parent costs $2^{O(B)}$. The local rule can be evaluated recursively from the sizes and canonical increasing order of parent elements. The global wiring uses products of these local choices.
+
+\lead{A matching lower count for this encoding.} Suppose a code must accept all $k_0$-subsets of $[n]$ and its name alone determines a superset of size $s$ containing the input. Every name can serve at most $\binom{s}{k_0}$ inputs. At $s=(u+m)n+o(n)$ this forces at least
+\[
+ \binom n{k_0}\big/\binom{s}{k_0}=2^{n[H(u)-E(u,m)]+o(n)}
+\]
+names. The next page meets this leading cost at every stage with a single hierarchy. The lower count concerns only this standalone representation. It does not force multiplication by the number of load states or give a lower bound for other ABPs.
+\newpage
+\titlebar{14\quad STATE COUNT}{The cancellation across levels}
+The number of suffix names in a cell after stage $j$ is bounded by the product of child counts from the root down to $s_j$. All interior binomial factors cancel. Its logarithm is bounded by
+\[
+ \log\binom bk-\log\binom{s_j}k+O((L+1)\log(B+2)).
+\]
+In particular there is no factor for the erased children. This is a bound even if different names can encode the same set. The sum of the error terms is $o(n)$.
+
+\lead{Nonuniform cell densities.} With $t=j/(2L)$ and $x=k/b$, write $R=x+t(1-x)$. The display is at most $bI_t(x)+O((L+1)\log(B+2))$, where
+\[
+ I_t(x)=H(x)-R H(x/R)
+ =-(1-t)(1-x)\log(1-x)+t(1-x)\log t-R\log R.
+\]
+This uses $2^{bH(k/b)}/(b+1)\le\binom bk\le 2^{bH(k/b)}$, obtained from the modal binomial probability at $k/b$. A one-unit rounding changes the logarithmic estimate by $O(\log(B+2))$. Use continuous endpoint values. The expression is concave in $x$, as the middle term is affine and the others are nonnegative multiples of concave functions composed with affine maps. Jensen therefore bounds the full suffix price by
+\[
+ n I_t(k_0/n)+o(n)=n[H(u)-E(u,m)]+o(n),\qquad m=t(1-u).
+\]
+No uniformity of $U$ inside the cells is assumed.
+
+\lead{All intervening operations.} While passing to the next suffix retain the current one. The row list is determined by that suffix. At most $O(n/L+n/B)=o(n)$ deferred rows enter before it is dropped. Loads have mass at most $mn+o(n)$ and support at most $qn+O(1)$, up to the single protected column. Page 2 and uniform continuity bound their price by $n\LL(m,q)+o(n)$. The reverse table pays the final suffix count times its own load domain of mass $(1-u)n/2+o(n)$. Use page 5 independently for each final name, matching the cell counts as well. Lowering either load vector preserves both caps. There is no product of table sizes.
+
+Each stage has polynomially many candidate row and column moves per name and state. Counter guesses, canonical routing, local greedy searches, integer weights and the exceptional column contribute at most $2^{o(n)}$ beyond the stated prices. No wiring depends on the ring or on values of the matrix.
+\newpage
+\titlebar{15\quad EXACT MAXIMUM}{A continuous certificate with no mesh}
+Write $F(m)=H(u)-E(u,m)+\LL(m,q)$, $y=(1-u)/2$, with $0<q<1$. On the part where $q\ge m/(1+m)$ the derivative for $m>0$ is
+\[
+ F'(m)=\log\frac{1+m}{u+m}>0.
+\]
+On the remaining part the derivative is
+\[
+ F'(m)=\log\frac{m^2}{(m-q)(m+u)} .
+\]
+Its sign is that of $qu-(u-q)m$. When $u>q$ the root is at or beyond the transition $q/(1-q)$, since $u\le1$. Hence the maximum on the entire closed interval occurs at
+\[
+ m_* = \begin{cases} y,& u\le q,\\
+              \min\{y,uq/(u-q)\},&u>q.\end{cases}
+\]
+This includes the initial price $F(0)=H(u)$ and the right table price $F(y)$. The stage estimate on page 14 uses this maximum with an explicit vanishing mass error. For a perturbation $\delta=O(1/L+1/B)$ the entropy terms change by $O(\delta\log(2/\delta))$, by expanding them as sums of $x\log x$ terms.
+
+\lead{Independent arithmetic.} Both inputs $u,q$ have denominator $10^{12}$. At $m_*$ the first implementation evaluates page 2 with $b=\min(q,m_*/(1+m_*))$, $z=b/(m_*-b)$ and $w=b/(1-b)$. The second checks the endpoints, the clipped transition and the clipped root by expanding $F$ into signed $x\log x$ terms. All arguments are rational. The comparison to $D$ is strict and rounded outward.
+
+\lead{Full-dimensional disjunction.} Once $F(m_*)<D$, failure of this rule implies at least one of
+\[
+ u-\sum_{i<86}p_i\ge0,\qquad
+ \sum_{i=1}^{86}\frac{p_i}{\max(i,j)}-u/j-q\ge0\quad(1\le j\le85).
+\]
+The weak comparisons enlarge the failure set safely. Write each as $G_jp\ge0$ by distributing constants. For each branch the checkers prove $b_jG_j+\sum_i\lambda_{ji}A_i\le V$ coordinatewise using earlier necessary rows and nonnegative coefficients. Any surviving branch forces $Vp\ge0$. This is an 86-branch proof with a shared conclusion. It keeps every size coordinate and may lose strength when branches merge. A failed search gives no lower bound.
+
+\newpage
+\titlebar{16\quad CONTROL EXPERIMENT}{Splitting crossing blocks into chunks}
+This independent test implements the requested split and records its full price. It does not enter the global certificate. Make the primary description on pages 4 and 7, treating rows above $C$ singly. Distinguish pooled rows from the other singles so that the pooled side mass is $Rp_{86}+o(1)$ for each side of relative size $R$. Do not condition the first choice on pairings of fragments.
+
+For $C<a\le85$ let $j$ be the left count. If $\min(j,a-j)<h$, take the whole block on the majority side, even for zero minority. Assume $2(h-1)\le C$. Otherwise, represent the block by one $j$-set on the left and one $(a-j)$-set on the right. Both carry the label $(a,j)$ and an assigned column. Each side visits a subset candidate once per allowed type, with disjointness checked by its row mask. Multiply by the product of its entries and increment one count in that column and type. Take whole blocks with their usual coefficients. Only pooled rows are still treated as deferred singletons.
+
+\lead{Diagonal restoration.} For a column and type let the two counts be $x,y$. The join factor is
+\[
+       \ind_{x=y}\,x!\,h_a^x.
+\]
+Indeed the selected left and right chunks are sets of distinguishable objects, each with distinct row labels. A perfect matching gives a partition into whole blocks, and each such partition has exactly one matching. The entry product and the type tests are independent of the matching. Matching the count vectors is diagonal and the displayed factor is a signed integer with polynomial bit length. Multiply these factors, match complementary masks and check the whole-block plus matched-block counts. Apply the page 5 transform on the pooled coordinates only, with legal sizes at least 86. The diagonal labels are unchanged.
+
+\lead{Uniqueness of the bin choices.} Use a second description exactly as on page 8 on the visible whole blocks, individual chunks and pooled rows. The first layer sees each chunk only through its constituent single-row labels. Neither layer inspects a hidden matching. Thus all matchings counted by the factorial share the same descriptions. Multiplicity and the $2^{o(n)}$ overhead follow from pages 4 and 8. Typed column counts themselves are exponential data, explicitly paid for on the next page.
+\newpage
+\titlebar{17\quad CONTROL EXPERIMENT}{Charging each type and each event}
+For $C<a\le85$ put $v_a=p_a/a$ and $T_a=a-2h+1$. When both are positive set $\gamma_a=v_a/(T_a+v_a)$ and $\ell_a=\log(1/\gamma_a)$. Pay $T_a\log(1+v_a/T_a)$ per row for the $T_a$ geometric series, and $\ell_a$ for each taken chunk of this size. Indeed the sum of weights $\prod\gamma_a^{\#\mathrm{chunks}}$ over all nonnegative typed vectors equals $\prod_a(1-\gamma_a)^{-nT_a}$. Omit absent types. The pooled vectors cost at most $\LL(Rp_{86},p_{86}/86)$ on the full scan.
+
+Let $s$ be the scanned fraction of this side and $t=Rs$. For mask odds $x,y\le1$ set $X=\log(1/x), Y=\log(1/y)$. Add $t\log(1+x)+(1-t)\log(1+y)$ per row. For an object with $i$ local rows, $A$ total marks, rank $k$ and fee $f$, use
+\[
+ G_f(A,i,k,v)=\sum_{j=0}^i b_{ij}(v)
+ \begin{cases}jX&j<k,\\(A-j)Y+f&j\ge k.\end{cases}
+\]
+For base sizes use $A=i=a$, $v=t$, $f=0$, $k=\lceil ga\rceil$ on the left and $a+1-\lceil ga\rceil$ on the right. For each remaining unpooled size take the maximum of the following alternatives, times $p_a/a$ as for base sizes.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The minority contributes at most $s(h-1)X$.
+\item For $h\le i\le a-h$ use $A=i$, $v=s$, $f=\ell_a$.
+\item For $i\ge h$ and $a-i<h$ use $A=a$, $v=s$, $f=0$.
+\end{itemize}
+In both firing cases $k=\min(i,\lceil \kappa A\rceil)$. Apply page 11's second-difference surcharge with degree $i$ and the displayed coefficients including the fee. Each independent implementation upper bounds the entire interval. The three plans $(C,h,1000r,1000g,1000\kappa)$ were $(50,15,470,460,470)$, $(60,19,470,460,470)$ and the first plan again. On $W$ and the two extras the resulting ceilings were $.947803788201$, $.947650709525$ and $.947940251036$. Charging all types can outweigh the savings from having one load unit per chunk.
+
+\lead{Fresh stress tests.} The following rational profiles were rounded from successive searches, each with its own incomplete menu. They need not be worst cases for the final menu. The row labels identify their source runs in \code{stress.json}.
+\begin{center}\small\begin{tabular}{@{}lrr@{}}\toprule
+Run & Typed chunks & Nested covers\\\midrule
+j931500 & .940430749458 & .925933018629\\
+j932500 & .940805762401 & .925207822521\\
+n930000 & .940581659837 & .918450763757\\
+n925000 & .936369372349 & .919117513166\\
+n910000 & .934405440942 & .883876721092\\\bottomrule
+\end{tabular}\end{center}
+\newpage
+\titlebar{18\quad VARIANTS}{What can be carried through a join}
+\lead{A moving boundary.} Testing only the number of currently split chunks at a proposed cut cannot certify the first crossing. A four-block with $h=2$ enters that class at the second row and leaves it at the third. For an exact alternative fix the primary order first. Sum the number of tracked middle blocks with at least $h$ left rows and the number of pooled left rows. This statistic increases by zero or one per row. Choose the first prefix reaching a prescribed positive integer, or use a separate no-crossing case at the end. Guess the cut, enforce equality there, and require the last row either to be pooled or to belong to a tracked block with exactly $h$ rows on the left. This is visible on its chunk or whole block. The statistic uses only the type totals. The end case uses the known final total. This gives unique cuts with polynomially many choices. A cost bound for a single fixed fraction does not extend to all those choices. No improvement from this moving rule is counted.
+
+\lead{Column classes.} Once a set of $l$ chunks of one type is fixed on one side, each may choose any of the $n$ columns. For class sizes $b_i$,
+\[
+ \sum_{l_1+\cdots+l_K=l}\prod_{i=1}^K
+ \binom{b_i+l_i-1}{l_i}=\binom{n+l-1}{l}.
+\]
+This follows by multiplying the generating series $(1-z)^{-b_i}$. A matching other side can realize every such vector by arbitrary labeling. A fixed number of class totals for a fixed number of types has polynomial range. Thus merely labeling the columns and maximizing over feasible totals saves zero exponential bits on each test profile. A restriction that changes which events have already fired would require a new argument.
+
+\lead{Three or four regions.} Give a nonempty fragment its complete split type. With $d$ nonempty regions require common count $x$ for that column and type. Matching all lists to a fixed reference gives $(x!)^{d-1}h_a^x$. For types meeting every region and no additional coupling, each vector gives a product of table entries. The more general model has pair types, for which three tables already contain the contraction $\sum_{i,j,k}A_{ij}B_{jk}C_{ki}$. Matching each common label is exact, but a direct implementation enumerates triples. Even a full diagonal contraction needs to account for sharing when compiling table outputs to an ABP. I have no general additive-size construction for these cases, and infer no impossibility from that example.
+
+\newpage
+\titlebar{19\quad VERIFICATION}{Reproducing the global calculation}
+\lead{Search.} A linear program maximizes the minimum normalized failure margin. The search uses surviving points and high-support directions to generate additional rules. It also separates points from convex hulls of candidate branch polytopes. These numerical steps select witnesses. They are not hypotheses of the proof.
+
+\lead{Certificate.} In the extracted directory run \code{sh run.sh}. The main checks alone are
+\begin{center}
+\code{python3 -S verify.py global.xz}\qquad
+\code{python3 -S replay.py global.xz}
+\end{center}
+The compressed JSON contains 378 implications. There are 24 coarse rules, 317 rank rules, 2 moving cuts, 5 promotion rules and 30 nested-cover rules. The sweep proofs contain 61,020 endpoint inequalities with 73,674 price evaluations. Each cover rule handles 86 alternatives. Each checker verifies every inequality directly from the input and finishes with a strictly negative maximum coordinate of the final nonnegative combination.
+
+\lead{Witness format.} The target is in billionths. Each sweep gives a plan, dyadic boundaries in units of $2^{-30}$, endpoint links and prices, a positive normalizer and a common cap. Odds and multipliers use scale $10^{21}$. A promotion plan lists $C,h$ followed by $r,f,g_0,\kappa$ in thousandths. A cover plan lists $10^{12}u,10^{12}q$, followed by the links and branch coefficients, the normalizer and the cap. Coarse rows are direct price tests. Every normalization rounds upward. The verifiers use independent fee scales of $10^{18}$ and $10^{21}$.
+
+\lead{Outward rounding.} The first checker conditions on a tagged row and bounds logs by 72 rounds of binary squaring with an upward 152-bit mantissa. It adds one last binary unit for the unextracted tail. Each upward step preserves an upper bound by monotonicity of the logarithm. The second sums whole-block coefficients and bounds the normalized logarithm by
+\[
+ \ln x=2\sum_{j\ge0}\frac{((x-1)/(x+1))^{2j+1}}{2j+1},\qquad 1\le x\le2.
+\]
+At scale $10^{29}$ the first 34 term floors and the geometric tail cost at most 35 units, since $|\frac{x-1}{x+1}|\le 1/3$. Divide by a lower sum for $\ln 2$. Use reciprocals for lower bounds. \code{baseaudit.py} brackets each reported ceiling between adjacent rational bases.
+
+\lead{Charge tails.} Moving tests round charges upward in units of $10^{-15}$. Beyond the stored prefix of length $b$ the charge has affine slope $v$. The checks include $c(i)\ge iv$ for $i\le b$ and subadditivity for prefix pairs. This extends subadditivity to all pairs. The geometric continuation bounds $Z$. For $a\ge2b$, $K(a)=va+\max_{0\le i\le b}(c(i)-vi+c(b)-vb)$. Thus the checked finite range through $\max(86,2b)$ and the limiting slope cover the pooled tail.
+\end{document}

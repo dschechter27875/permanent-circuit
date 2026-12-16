@@ -1,0 +1,6 @@
+Integral parity windows checked: 2924
+PASS integers 12 structured interpolation examples
+PASS modulo 2 12 structured interpolation examples
+PASS modulo 4 12 structured interpolation examples
+PASS modulo 6 12 structured interpolation examples
+PASS modulo 35 12 structured interpolation examples
