@@ -1,20 +1,26 @@
-# Branching programs for the permanent
+# Circuits and branching programs for the permanent
 
-**David Schechter** · Research drafts for review · 16 December 2026
+**David Schechter** · Research draft for independent review · 16 December 2026
 
-[Latest manuscript](research/nested-covers/Mask_Covers.pdf) · [Lean theorem](research/hash-orders/proof/SharpRate.lean) · [Verification guide](research/README.md) · [Research notes](research/notes/README.md)
+### [Manuscript in progress · Nested covers for the permanent (PDF)](research/nested-covers/Mask_Covers.pdf)
 
-For an $n$ by $n$ matrix, the permanent sums the products obtained by choosing one entry from every row and every column. This project studies how small a division-free algebraic branching program (ABP) can be when the **same graph works over every commutative ring with identity**. For each $n$, the graph is fixed before the ring and input matrix are chosen. Edges carry $1$, $-1$ or an input entry.
+[Hash orders (PDF)](research/hash-orders/Permanent_Hash_Orders.pdf) · [ABP supplement (PDF)](proof/Permanent_ABP.pdf) · [Original circuit paper (PDF)](proof/Permanent_Circuit.pdf) · [Lean theorem](research/hash-orders/proof/SharpRate.lean) · [Reproduce the checks](research/README.md)
 
-## Results and evidence
+The current draft proposes an $O(1.908911210512^n)$ size bound for computing the permanent by **division-free arithmetic circuits and algebraic branching programs (ABPs)**. For each dimension, the same construction works over every commutative ring with identity.
 
-| Construction | Asymptotic bound | What has been checked |
+## Results
+
+| Construction | Size bound | Verification |
 | --- | --- | --- |
-| [Nested covers](research/nested-covers/Mask_Covers.pdf), ABP vertices plus edges | $2^{0.932750000n+o(n)}$, hence $O(1.908911210512^n)$ | Written proof. Two exact-arithmetic programs check the global numerical certificate. The reduction to an ABP remains outside Lean. |
-| [Repriced two-table construction](research/hash-orders/Permanent_Hash_Orders.pdf), ABP size and determinant dimension | Each eventually at most $1.924545315^n$ | Lean 4.19.0 theorem [Permanent.ABP.bothFamilies](research/hash-orders/proof/SharpRate.lean) and an [integer check](research/hash-orders/proof/audit_anchors.py) of the witness |
-| [Original circuit](proof/Permanent_Circuit.pdf), binary arithmetic gates | Eventually at most $1.924555044^n$ | Lean theorem [permanentFamily](proof/Family.lean) |
+| [Nested covers](research/nested-covers/Mask_Covers.pdf) · ABP and resulting circuit | $O(1.908911210512^n)$ | Written proof and [two exact numerical checks](research/README.md). The full construction remains outside Lean. |
+| [Repriced two-table construction](research/hash-orders/Permanent_Hash_Orders.pdf) · ABP size and determinant dimension | Each eventually at most $1.924545315^n$ | Lean 4.19.0 · [bothFamilies](research/hash-orders/proof/SharpRate.lean) |
+| [Original circuit construction](proof/Permanent_Circuit.pdf) · binary arithmetic gates | Eventually at most $1.924555044^n$ | Lean 4.19.0 · [permanentFamily](proof/Family.lean) |
 
-The numbers measure size. They give no practical crossover. The nested-cover bound applies to the ABP. The determinant theorem in Lean uses the repriced two-table bound. The [hash-order extensions](research/hash-orders/Permanent_Hash_Orders.pdf) on pages 3–11 have separate written arguments with partial formal checks.
+### Why the circuit gets the same bound
+
+The manuscript bounds the ABP's vertices plus edges by $2^{0.932750000n+o(n)}$. To obtain a circuit, set the source value to one and process the vertices in topological order. For each incoming edge, multiply its predecessor's value by its label and add the result to the running sum. A label of $-1$ uses subtraction. Each edge therefore costs at most two binary gates. The sink gives the permanent, and the constant factor preserves the exponential base.
+
+These are asymptotic size bounds. No practical crossover is claimed. Pages 3–11 of the hash-orders paper give separate extensions with partial formal checks.
 
 ## What changed
 
