@@ -1,5 +1,7 @@
 # Research notes and scope
 
+> **Research drafts under verification.** These notes include exploratory calculations, special cases and lower bounds for restricted models. Each entry describes its own evidence. The Lean results in the [verification guide](../README.md) have a separate scope.
+
 [Current results](../../README.md) · [Verification guide](../README.md)
 
 ## Other results

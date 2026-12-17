@@ -1,5 +1,7 @@
 # Verification guide
 
+> **Research draft under verification.** The nested-cover checks establish numerical inequalities. The manuscript gives the argument connecting those inequalities to the ABP size bound. The Lean theorems below concern earlier constructions.
+
 [Repository overview](../README.md) · [Nested covers](nested-covers/Mask_Covers.pdf) · [Hash orders](hash-orders/Permanent_Hash_Orders.pdf) · [Earlier and related results](notes/README.md)
 
 Two separate calculations use different certificates. Each directory has its own inputs, source files, SHA-256 manifest and recorded output. Run the commands below from the repository root. Python 3.10 or newer suffices for the numerical checks. Keep assertions enabled. No optimizer or network connection is needed for those checks.

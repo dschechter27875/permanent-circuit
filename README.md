@@ -1,51 +1,53 @@
 # Circuits and branching programs for the permanent
 
-**David Schechter** · Research draft for independent review · 16 December 2026
+**David Schechter** · 16 December 2026
+
+> **Research draft under verification** · This work has not been peer reviewed. Two Python programs check the numerical certificate for the proposed nested-cover bound. The full argument appears in the manuscript. The Lean proofs cover earlier constructions only.
 
 ### [Manuscript in progress · Nested covers for the permanent (PDF)](research/nested-covers/Mask_Covers.pdf)
 
-[Hash orders (PDF)](research/hash-orders/Permanent_Hash_Orders.pdf) · [ABP supplement (PDF)](proof/Permanent_ABP.pdf) · [Original circuit paper (PDF)](proof/Permanent_Circuit.pdf) · [Lean theorem](research/hash-orders/proof/SharpRate.lean) · [Reproduce the checks](research/README.md)
+[Verification guide](research/README.md) · [Hash orders (PDF)](research/hash-orders/Permanent_Hash_Orders.pdf) · [ABP supplement (PDF)](proof/Permanent_ABP.pdf) · [Original circuit paper (PDF)](proof/Permanent_Circuit.pdf) · [Research notes](research/notes/README.md)
 
-The current draft proposes an $O(1.908911210512^n)$ size bound for computing the permanent by **division-free arithmetic circuits and algebraic branching programs (ABPs)**. For each dimension, the same construction works over every commutative ring with identity.
+This project studies how much computation different row partitions can share when computing the permanent. For each matrix dimension, the proposed division-free algebraic branching program (ABP) uses the same graph over every commutative ring with identity. Its edges carry $1$, $-1$ or a matrix entry.
 
-## Results
+## Results and verification status
 
-| Construction | Size bound | Verification |
+| Construction | Asymptotic size | Evidence |
 | --- | --- | --- |
-| [Nested covers](research/nested-covers/Mask_Covers.pdf) · ABP and resulting circuit | $O(1.908911210512^n)$ | Written proof and [two exact numerical checks](research/README.md). The full construction remains outside Lean. |
-| [Repriced two-table construction](research/hash-orders/Permanent_Hash_Orders.pdf) · ABP size and determinant dimension | Each eventually at most $1.924545315^n$ | Lean 4.19.0 · [bothFamilies](research/hash-orders/proof/SharpRate.lean) |
-| [Original circuit construction](proof/Permanent_Circuit.pdf) · binary arithmetic gates | Eventually at most $1.924555044^n$ | Lean 4.19.0 · [permanentFamily](proof/Family.lean) |
+| [Nested covers](research/nested-covers/Mask_Covers.pdf) · ABP and resulting circuit | Proposed $O(1.908911210512^n)$ | [Two numerical checks](research/README.md#1-nested-covers) and a written argument. The full theorem has not been formalized in Lean. |
+| [Repriced two-table construction](research/hash-orders/Permanent_Hash_Orders.pdf) · ABP size and determinant dimension | Each eventually at most $1.924545315^n$ | Lean 4.19.0 theorem [bothFamilies](research/hash-orders/proof/SharpRate.lean) |
+| [Original circuit construction](proof/Permanent_Circuit.pdf) · binary arithmetic gates | Eventually at most $1.924555044^n$ | Lean 4.19.0 theorem [permanentFamily](proof/Family.lean) |
+
+These bounds concern asymptotic size. They give no practical crossover estimate. The [verification guide](research/README.md) explains the native evaluation assumption in the Lean certificate check and the scope of the separate extensions.
+
+## How the construction works
+
+A table usually has to remember which rows have already been used. Nested covers group many possible used-row sets inside a larger set. Once the program processes the newly included rows, it can discard the earlier set's identity. A deterministic choice of covers gives each term one route through the graph.
+
+Pages 12–15 of the [manuscript](research/nested-covers/Mask_Covers.pdf) describe the construction and bound the number of states. Pages 2–11 give the other rules used to cover all profiles. Page 19 describes the certificate. The [profile results](research/README.md#profile-results) concern individual contributions to the sum.
 
 ### Why the circuit gets the same bound
 
-The manuscript bounds the ABP's vertices plus edges by $2^{0.932750000n+o(n)}$. To obtain a circuit, set the source value to one and process the vertices in topological order. For each incoming edge, multiply its predecessor's value by its label and add the result to the running sum. A label of $-1$ uses subtraction. Each edge therefore costs at most two binary gates. The sink gives the permanent, and the constant factor preserves the exponential base.
-
-These are asymptotic size bounds. No practical crossover is claimed. Pages 3–11 of the hash-orders paper give separate extensions with partial formal checks.
-
-## What changed
-
-A table usually has to remember which rows have already been used. The nested-cover construction groups many possible used-row sets inside a larger set. It processes the newly included rows and then discards the earlier set's identity. A deterministic choice of covers gives each term one route through the graph.
-
-Read **pages 12–15** of [Nested covers for the permanent](research/nested-covers/Mask_Covers.pdf) for the construction, the count of remaining states and the continuous maximum. Pages 2–11 explain the other rules used to cover all profiles. Page 19 describes the certificate. The [profile results](research/README.md#profile-results) concern individual pieces of the sum.
+The manuscript proposes a bound of $2^{0.932750000n+o(n)}$ on the sum of the ABP's vertices and edges. To obtain a circuit, set the source value to one and process the vertices in topological order. For each incoming edge, multiply its predecessor's value by the edge label and add the result to the running sum. Each edge costs at most two binary gates, so the exponential base is unchanged.
 
 ## Reproduce the checks
 
-Run these commands from the repository root with Python 3.10 or newer and assertions enabled. The numerical checks use the standard library.
+Run the numerical checks from the repository root with Python 3.10 or newer and assertions enabled.
 
 ```sh
 sh research/check.sh
 ```
 
-For the Lean rebuild, follow the [pinned Mathlib setup](research/hash-orders/README.md#run-the-checks), then run the following from the repository root.
+For the earlier Lean results, follow the [pinned Mathlib setup](research/hash-orders/README.md#run-the-checks), then run
 
 ```sh
 sh research/hash-orders/run.sh
 ```
 
-The [Lean dependency audit](research/hash-orders/proof/CombinedAudit.lean) identifies one direct use of `Lean.ofReduceBool` in [the finite certificate check](research/hash-orders/proof/TestBook.lean). The [kernel replay](research/hash-orders/proof/replay.log) retains that native-evaluation assumption.
+The [Lean dependency audit](research/hash-orders/proof/CombinedAudit.lean) identifies one direct use of `Lean.ofReduceBool` in [the finite certificate check](research/hash-orders/proof/TestBook.lean). The [kernel replay](research/hash-orders/proof/replay.log) retains that native-evaluation assumption. The [original proof directory](proof/README_ABP.md) preserves the earlier 326-rule construction.
 
-## Earlier work
+## Related work and AI assistance
 
-The [original proof directory](proof/README_ABP.md) preserves the 326-rule construction and its [ABP supplement](proof/Permanent_ABP.pdf). The [research index](research/notes/README.md) covers the intervening bounds, restricted width lower bounds, sparse-plus-low-rank matrices, modular results and three-table joins.
+The project builds on Radu Curticapean's [Get Permanent Results Faster by Counting Stars](https://arxiv.org/abs/2611.03636). Related work includes [Curticapean's subsequent constructions](https://github.com/counthom/algebraic-complexity) and [the three-block approach of Yao, Wang and Liu](https://github.com/zeph1912/algorithm_permanent_ring). This repository makes no claim of priority or of a best-known bound.
 
-OpenAI models assisted with this research and formalization. These drafts make no priority claim. Independent scrutiny of the mathematical arguments is welcome.
+OpenAI models assisted with the research, writing, code and Lean formalization. Independent review of the mathematical arguments and verification scripts is welcome.
